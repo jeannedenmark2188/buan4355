@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>BUAN 4355 Data Visualization Labs: Lone Star Eats</title>
+<style>
+  :root{
+    --ink:#154734; --ink-soft:#4A6A5A; --paper:#F3F6F3; --surface:#FFFFFF;
+    --rule:#D4DED7; --rule-soft:#E6EDE8;
+    --amber:#B35600; --amber-bg:#FFF3E6; --amber-rule:#F0B77A;
+    --moss:#2E7D55; --clay:#9C3B2A; --clay-bg:#FBEFEC; --code-bg:#0F2A20;
+    --sans:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+    --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
+    font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  header.masthead{background:var(--ink);color:#EDF5F0;padding:26px 32px 22px;border-bottom:4px solid var(--amber)}
+  .masthead-inner{max-width:1240px;margin:0 auto}
+  .course{font-family:var(--sans);font-size:12.5px;letter-spacing:.09em;color:#A5CDB6;margin:0 0 6px}
+  .masthead h1{font-family:var(--sans);font-weight:650;font-size:26px;letter-spacing:-.015em;margin:0 0 8px}
+  .masthead p{margin:0;max-width:62ch;font-size:15.5px;color:#CBE1D4;line-height:1.55}
+  .progress-strip{position:sticky;top:0;z-index:40;background:var(--surface);
+    border-bottom:1px solid var(--rule);padding:9px 32px}
+  .progress-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:18px}
+  .bar{flex:1;height:6px;background:var(--rule-soft);border-radius:3px;overflow:hidden}
+  .bar span{display:block;height:100%;width:1.6%;background:var(--moss);transition:width .35s ease}
+  .progress-label{font-family:var(--sans);font-size:12.5px;color:var(--ink-soft);white-space:nowrap}
+  .viewtoggle{font-family:var(--sans);font-size:12px;font-weight:600;background:#EDF3EE;border:1px solid var(--rule);
+    color:var(--ink);border-radius:3px;padding:5px 11px;cursor:pointer;display:none}
+  .shell{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:282px 1fr;gap:34px;padding:26px 32px 90px}
+  nav.rail{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 96px);overflow-y:auto;padding-right:4px}
+  .mod-block{margin-bottom:22px}
+  .mod-head{font-family:var(--sans);font-size:13px;font-weight:650;color:var(--ink);
+    padding:7px 0 7px 12px;border-left:3px solid var(--amber);margin-bottom:6px;line-height:1.35}
+  .mod-head small{display:block;font-weight:400;color:var(--ink-soft);font-size:11.5px;margin-top:2px}
+  .raillink{display:block;text-decoration:none;font-family:var(--sans);font-size:13.2px;color:var(--ink-soft);
+    padding:5px 10px 5px 27px;border-radius:5px;line-height:1.4;position:relative}
+  .raillink:hover{background:#E3ECE6;color:var(--ink)}
+  .raillink:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+  .raillink.current{background:var(--ink);color:#fff;font-weight:550}
+  .raillink::before{content:"";position:absolute;left:10px;top:11px;width:9px;height:9px;
+    border-radius:50%;border:1.5px solid var(--rule)}
+  .raillink.done::before{background:var(--moss);border-color:var(--moss)}
+  main{min-width:0}
+  .step-card{background:var(--surface);border:1px solid var(--rule);border-radius:3px;
+    padding:34px 40px 30px;margin-bottom:22px;scroll-margin-top:74px}
+  .eyebrow{font-family:var(--sans);font-size:12.5px;color:var(--amber);margin:0 0 7px;font-weight:600}
+  .step-card h2{font-family:var(--sans);font-weight:650;font-size:23px;letter-spacing:-.012em;margin:0 0 4px;line-height:1.25}
+  .stepmeta{font-family:var(--sans);font-size:12.5px;color:var(--ink-soft);margin:0 0 22px;
+    padding-bottom:16px;border-bottom:1px solid var(--rule-soft)}
+  .step-card p{margin:0 0 14px;max-width:74ch}
+  .step-card ul,.step-card ol{margin:0 0 15px;padding-left:22px;max-width:72ch}
+  .step-card li{margin-bottom:7px}
+  .step-card h3{font-family:var(--sans);font-size:15px;font-weight:640;margin:24px 0 9px}
+  kbd{font-family:var(--sans);font-size:13.5px;font-weight:600;background:#EDF3EE;border:1px solid var(--rule);
+    border-bottom-width:2px;border-radius:3px;padding:1px 6px;white-space:nowrap}
+  .field{font-family:var(--mono);font-size:14px;background:#EDF3EE;padding:1px 5px;border-radius:3px;color:#14503A}
+  .formula{position:relative;margin:14px 0 18px}
+  .formula pre{background:var(--code-bg);color:#DDEEE4;font-family:var(--mono);font-size:13.6px;line-height:1.6;
+    padding:15px 17px;border-radius:3px;overflow-x:auto;margin:0;white-space:pre-wrap;word-break:break-word}
+  .formula .copy{position:absolute;top:9px;right:9px;font-family:var(--sans);font-size:11.5px;font-weight:600;
+    background:#2A5240;color:#D2E9DB;border:1px solid #41705A;border-radius:3px;padding:4px 10px;cursor:pointer;display:none}
+  .formula .copy:hover{background:#376350;color:#fff}
+  .formula .copy.ok{background:var(--moss);border-color:var(--moss);color:#fff}
+  .note,.warn,.trap{border-left:3px solid;padding:13px 18px;margin:18px 0;border-radius:0 3px 3px 0;font-size:16px}
+  .note{background:var(--amber-bg);border-color:var(--amber-rule)}
+  .warn{background:var(--clay-bg);border-color:var(--clay)}
+  .trap{background:#0F2A20;border-color:var(--amber);color:#DDEEE4}
+  .trap strong{color:#F7C98B}
+  .note p:last-child,.warn p:last-child,.trap p:last-child{margin-bottom:0}
+  .note .lead,.warn .lead,.trap .lead{font-family:var(--sans);font-size:13px;font-weight:650;display:block;margin-bottom:4px}
+  .note .lead{color:var(--amber)} .warn .lead{color:var(--clay)} .trap .lead{color:#F7C98B}
+  .check{border:1px solid var(--rule);border-top:3px solid var(--moss);background:#FAFCFA;
+    padding:17px 20px;margin:22px 0;border-radius:0 0 3px 3px}
+  .check .lead{font-family:var(--sans);font-size:13px;font-weight:650;color:var(--moss);display:block;margin-bottom:6px}
+  .check p{margin:0 0 11px;font-size:16px}
+  .check-row{display:none;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:11px}
+  .check input{font-family:var(--mono);font-size:15px;width:130px;padding:7px 10px;
+    border:1px solid var(--rule);border-radius:3px;background:#fff;color:var(--ink)}
+  .check input:focus{outline:2px solid var(--moss);outline-offset:-1px;border-color:var(--moss)}
+  .check button{font-family:var(--sans);font-size:13.5px;font-weight:600;background:var(--ink);color:#fff;
+    border:none;border-radius:3px;padding:8px 16px;cursor:pointer}
+  .verdict{font-family:var(--sans);font-size:13.5px;font-weight:550}
+  .verdict.yes{color:var(--moss)} .verdict.no{color:var(--clay)}
+  details{margin:16px 0;border:1px solid var(--rule);border-radius:3px;background:#FAFCFA}
+  details summary{font-family:var(--sans);font-size:13.5px;font-weight:600;padding:11px 16px;cursor:pointer}
+  details summary:hover{background:#EDF3EE}
+  details[open] summary{border-bottom:1px solid var(--rule-soft)}
+  .details-body{padding:14px 18px 4px;font-size:16px}
+  table{border-collapse:collapse;width:100%;margin:16px 0 20px;font-family:var(--sans);font-size:14px}
+  th{background:var(--ink);color:#fff;text-align:left;padding:8px 11px;font-weight:600;font-size:13px}
+  td{padding:8px 11px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+  tr:nth-child(even) td{background:#F7FAF8}
+  .stepnav{display:flex;justify-content:space-between;gap:12px;margin-top:26px;padding-top:20px;
+    border-top:1px solid var(--rule-soft)}
+  .stepnav a,.stepnav span{font-family:var(--sans);font-size:14px;font-weight:600;padding:11px 22px;
+    border-radius:3px;border:1px solid var(--ink);text-decoration:none;display:inline-block}
+  .stepnav .prev{background:#fff;color:var(--ink)}
+  .stepnav .prev:hover{background:#EDF3EE}
+  .stepnav .next{background:var(--ink);color:#fff}
+  .stepnav .next:hover{background:#1F5A41}
+  .stepnav .disabled{opacity:.32;pointer-events:none}
+  .deliv{background:var(--ink);color:#DDEEE4;padding:22px 26px;border-radius:3px;margin:22px 0 4px}
+  .deliv h3{font-family:var(--sans);font-size:15px;color:#F7C98B;margin:0 0 10px}
+  .deliv ul{padding-left:20px;margin:0}
+  .deliv li{margin-bottom:7px}
+  .deliv code{font-family:var(--mono);font-size:13.5px;background:#21503C;padding:1px 5px;border-radius:3px}
+  .keyhint{text-align:center;font-family:var(--sans);font-size:12px;color:var(--ink-soft);margin:0 0 8px;display:none}
+  @media (max-width:920px){
+    .shell{grid-template-columns:1fr;padding:20px 18px 70px;gap:20px}
+    nav.rail{position:static;max-height:none;border-bottom:1px solid var(--rule);padding-bottom:16px}
+    .step-card{padding:24px 22px}
+    header.masthead{padding:22px 20px 18px}
+    .progress-strip{padding:9px 18px}
+  }
+  @media print{
+    .progress-strip,nav.rail,.stepnav,.keyhint{display:none!important}
+    .shell{grid-template-columns:1fr;padding:0}
+    .step-card{display:block!important;border:none;padding:0 0 26px;page-break-after:always}
+    body{background:#fff;font-size:11pt}
+  }
+
+  /* ---- safe areas ---- */
+  :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  html{scroll-padding-top:env(safe-area-inset-top,0px)}
+  .progress-strip{top:env(safe-area-inset-top,0px)}
+  .shell{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}
+
+  /* ---- dark theme ---- */
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#DDEBE2; --ink-soft:#A4BDAE; --paper:#0F1C16; --surface:#16261E;
+      --rule:#2B4137; --rule-soft:#223329; --amber:#F0A24A; --amber-bg:#2A2113; --amber-rule:#7A5A30;
+      --moss:#6FC39A; --clay:#E48A76; --clay-bg:#2E1D1A; --code-bg:#08130E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#DDEBE2; --ink-soft:#A4BDAE; --paper:#0F1C16; --surface:#16261E;
+    --rule:#2B4137; --rule-soft:#223329; --amber:#F0A24A; --amber-bg:#2A2113; --amber-rule:#7A5A30;
+    --moss:#6FC39A; --clay:#E48A76; --clay-bg:#2E1D1A; --code-bg:#08130E;
+  }
+  body{background:var(--paper)}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) header.masthead{background:#0A1510}
+    :root:not([data-theme="light"]) kbd,
+    :root:not([data-theme="light"]) .field{background:#223329;color:#D2E9DB;border-color:#2B4137}
+    :root:not([data-theme="light"]) .raillink:hover{background:#1E3027}
+    :root:not([data-theme="light"]) .raillink.current{background:#DDEBE2;color:#0F1C16}
+    :root:not([data-theme="light"]) .check,
+    :root:not([data-theme="light"]) details{background:#13211A}
+    :root:not([data-theme="light"]) details summary:hover{background:#1E3027}
+    :root:not([data-theme="light"]) .check input{background:#0F1C16;color:#DDEBE2}
+    :root:not([data-theme="light"]) .check button,
+    :root:not([data-theme="light"]) .stepnav .next{background:#DDEBE2;color:#0F1C16;border-color:#DDEBE2}
+    :root:not([data-theme="light"]) .stepnav .prev{background:transparent;color:#DDEBE2;border-color:#DDEBE2}
+    :root:not([data-theme="light"]) .stepnav .prev:hover{background:#1E3027}
+    :root:not([data-theme="light"]) th{background:#223329;color:#DDEBE2}
+    :root:not([data-theme="light"]) tr:nth-child(even) td{background:#13211A}
+    :root:not([data-theme="light"]) .viewtoggle{background:#223329;color:#DDEBE2;border-color:#2B4137}
+    :root:not([data-theme="light"]) .deliv{background:#0A1510}
+  }
+  /* ---- data download ---- */
+  .dl-row{display:flex;align-items:center;gap:36px;margin-top:22px;flex-wrap:wrap}
+  .dl-btn{display:inline-flex;align-items:center;gap:18px;background:#E87500;color:#0E2E21;text-decoration:none;
+    border-radius:4px;padding:14px 22px;font-family:var(--sans);flex:0 0 auto}
+  .dl-btn:hover{background:#FF8F1F}
+  .dl-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .dl-label,.dl-meta{white-space:nowrap}
+  .dl-arrow{font-size:18px;font-weight:700;line-height:1}
+  .dl-label{font-size:16px;font-weight:650;padding-right:18px;border-right:1px solid rgba(14,46,33,.35)}
+  .dl-meta{font-size:13px;letter-spacing:.04em;color:#0E2E21}
+  .dl-note{margin:0;flex:1 1 320px;font-family:var(--sans);font-size:15px;line-height:1.6;color:#CBE1D4;max-width:none!important}
+  .dl-note strong{color:#fff}
+  @media (max-width:600px){.dl-row{gap:16px}.dl-btn{width:100%;justify-content:flex-start}}
+  /* ---- book chapter downloads ---- */
+  .book{border:1px solid var(--rule);border-radius:3px;padding:16px 18px 10px;margin:22px 0;background:#FAFCFA}
+  .book .lead{font-family:var(--sans);font-size:13px;font-weight:650;color:var(--ink);display:block;margin-bottom:4px}
+  .book p{font-size:15px;margin:0 0 12px}
+  .book ul{list-style:none;padding:0;margin:0 0 6px;max-width:none}
+  .book li{margin:0 0 8px}
+  .book a{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-family:var(--sans);font-size:14px;
+    border:1px solid var(--rule);border-radius:3px;padding:8px 12px;background:var(--surface)}
+  .book a:hover{border-color:var(--amber)}
+  .book .ch{font-weight:650;white-space:nowrap}
+  .book .nm{flex:1;color:var(--ink-soft)}
+  .book .sz{font-size:12px;color:var(--ink-soft);white-space:nowrap}
+  /* ---- exercise handout download ---- */
+  .handout{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 22px;padding:12px 16px;border-radius:3px;background:var(--amber-bg);border:1px solid var(--amber-rule)}
+  .handout a{display:inline-flex;align-items:center;gap:10px;background:#E87500;color:#0E2E21;text-decoration:none;font-family:var(--sans);font-size:14px;font-weight:650;padding:8px 14px;border-radius:3px;white-space:nowrap}
+  .handout a:hover{background:#FF8F1F}
+  .handout span{font-family:var(--sans);font-size:13.5px;color:var(--ink-soft)}
+
+  /* ---- BUAN additions ---- */
+  .step-card p.lead{font-size:18px;color:var(--ink);max-width:70ch}
+  .step-card p.muted{font-family:var(--sans);font-size:13.5px;color:var(--ink-soft);margin:-4px 0 12px}
+  .stats{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 20px}
+  .stats>div{background:#F5F8F5;border:1px solid var(--rule);border-top:3px solid var(--amber);border-radius:3px;
+    padding:10px 16px;display:flex;flex-direction:column;min-width:120px;font-family:var(--sans)}
+  .stats b{font-size:22px;color:var(--ink);line-height:1.2}
+  .stats span{font-size:12.5px;color:var(--ink-soft)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0 20px}
+  .cards>div{border:1px solid var(--rule);border-left:3px solid var(--amber);border-radius:3px;padding:12px 15px;background:#FAFCFA}
+  .cards>div.cardwarn{border-left-color:var(--clay);background:var(--clay-bg)}
+  .cards b{font-family:var(--sans);font-size:14px;color:var(--ink)}
+  .cards p{margin:5px 0 0!important;font-size:15px;line-height:1.5}
+  ol.do{list-style:none;counter-reset:s;padding-left:0}
+  ol.do>li{counter-increment:s;position:relative;padding:0 0 0 38px;margin-bottom:16px}
+  ol.do>li::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+    background:var(--ink);color:var(--surface);font-family:var(--sans);font-size:13px;font-weight:650;
+    display:flex;align-items:center;justify-content:center}
+  .see{font-family:var(--sans);font-size:14px;line-height:1.5;background:#F5F8F5;border-left:3px solid var(--moss);
+    padding:8px 13px;margin-top:7px;border-radius:0 3px 3px 0;color:var(--ink-soft)}
+  .see b{color:var(--moss)}
+  details ul{padding-left:22px;margin:10px 0}
+  details li.ok{font-weight:600;color:var(--moss)}
+  details>p,details>ol{padding:0 18px;margin-left:0}
+  details>ol{padding-left:40px}
+  .check .cp-answer{margin:6px 0 0}
+  .deliv ul{list-style:none;padding-left:0}
+  .deliv li{padding-left:26px;position:relative}
+  .deliv li::before{content:"\2713";position:absolute;left:0;color:#F7C98B;font-weight:700}
+  .step-card ol:not(.do){margin-bottom:15px}
+  .dl-row .dl-btn+.dl-btn{margin-left:0}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .stats>div,:root:not([data-theme="light"]) .see,
+    :root:not([data-theme="light"]) .cards>div{background:#13211A}
+    :root:not([data-theme="light"]) .cards>div.cardwarn{background:var(--clay-bg)}
+    :root:not([data-theme="light"]) ol.do>li::before{background:#DDEBE2;color:#0F1C16}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="course">BUAN 4355 &middot; Data Visualization &middot; Spring 2027 &middot; UT Dallas</p>
+    <h1>Data visualization labs with the Lone Star Eats dataset</h1>
+    <p>Twelve self-paced exercises and the capstone: first views, visual encoding, connecting data, calculations, trends, dashboard design, maps, actions, distributions, a second tool in Power BI, visualization with Python, and checking AI-assisted charts. Work at your own pace. Nothing here is timed.</p>
+    <div class="dl-row">
+      <a class="dl-btn" href="LSE_Walkthrough_Data.zip" download>
+        <span class="dl-arrow" aria-hidden="true">&darr;</span>
+        <span class="dl-label">Download the data</span>
+        <span class="dl-meta">ZIP &middot; 1.8 MB</span>
+      </a>
+      <p class="dl-note">Everything Exercises 1&ndash;12 use: the eight <strong>lse_</strong> files for Lone Star Eats. Unzip it before connecting in Tableau. The capstone has its own data (Bluebonnet), linked in the capstone steps. Submit your work in Canvas.</p>
+    </div>
+  </div>
+</header>
+
+<div class="progress-strip">
+  <div class="progress-inner">
+    <span class="progress-label" id="plabel">61 steps</span>
+    <div class="bar"><span id="pbar"></span></div>
+    <span class="progress-label" id="pmod">Exercise 1</span>
+    <button type="button" class="viewtoggle" id="viewtoggle">Show all steps</button>
+  </div>
+</div>
+
+<div class="shell">
+  <nav class="rail" aria-label="Lab steps">
+<div class="mod-block"><div class="mod-head">Exercise 1: First Views<small>Dimensions, measures and your first three charts</small></div>
+<a class="raillink" href="#step-0" data-i="0">Start here: Dimensions, measures and your first three charts</a>
+<a class="raillink" href="#step-1" data-i="1">Worksheet 1: Orders by Zone</a>
+<a class="raillink" href="#step-2" data-i="2">Worksheet 2: Customers</a>
+<a class="raillink" href="#step-3" data-i="3">Worksheet 3: Orders by Month</a>
+<a class="raillink" href="#step-4" data-i="4">Concepts, pitfalls and submission</a>
+</div>
+<div class="mod-block"><div class="mod-head">Exercise 2: Visual Encoding<small>Baselines, rates and how charts can mislead</small></div>
+<a class="raillink" href="#step-5" data-i="5">Start here: Baselines, rates and how charts can mislead</a>
+<a class="raillink" href="#step-6" data-i="6">Worksheet 1: Delivery Time by Zone</a>
+<a class="raillink" href="#step-7" data-i="7">Worksheet 2: Cancellations</a>
+<a class="raillink" href="#step-8" data-i="8">Worksheet 3: Distance and Delivery Time</a>
+<a class="raillink" href="#step-9" data-i="9">Concepts, pitfalls and submission</a>
+</div>
+<div class="mod-block"><div class="mod-head">Exercise 3: Connecting Data<small>Relationships, joins, grain and clean keys</small></div>
+<a class="raillink" href="#step-10" data-i="10">Start here: Relationships, joins, grain and clean keys</a>
+<a class="raillink" href="#step-11" data-i="11">Worksheet 1: Fan-out</a>
+<a class="raillink" href="#step-12" data-i="12">Worksheet 2: Restaurant Ratings</a>
+<a class="raillink" href="#step-13" data-i="13">Worksheet 3: Data Model and Audit</a>
+<a class="raillink" href="#step-14" data-i="14">Concepts, pitfalls and submission</a>
+</div>
+<div class="mod-block"><div class="mod-head">Exercise 4: Calculations<small>Ratios, IF logic and level of detail (LOD)</small></div>
+<a class="raillink" href="#step-15" data-i="15">Start here: Ratios, IF logic and level of detail (LOD)</a>
+<a class="raillink" href="#step-16" data-i="16">Worksheet 1: Tip Rate Two Ways</a>
+<a class="raillink" href="#step-17" data-i="17">Worksheet 2: Order Size Groups</a>
+<a class="raillink" href="#step-18" data-i="18">Worksheet 3: Repeat Customers</a>
+<a class="raillink" href="#step-19" data-i="19">Concepts, pitfalls and submission</a>
+</div>
+<div class="mod-block"><div class="mod-head">Exercise 5: Trends<small>Table calculations, partial periods and parameters</small></div>
+<a class="raillink" href="#step-20" data-i="20">Start here: Table calculations, partial periods and parameters</a>
+<a class="raillink" href="#step-21" data-i="21">Worksheet 1: Month over Month</a>
+<a class="raillink" href="#step-22" data-i="22">Worksheet 2: Year to Date</a>
+<a class="raillink" href="#step-23" data-i="23">Worksheet 3: Top Restaurants</a>
+<a class="raillink" href="#step-24" data-i="24">Concepts, pitfalls and submission</a>
+</div>
+<div class="mod-block"><div class="mod-head">Exercise 6: Dashboard Design<small>KPIs, containers, a story and accessible color</small></div>
+<a class="raillink" href="#step-25" data-i="25">Start here: KPIs, containers, a story and accessible color</a>
+<a class="raillink" href="#step-26" data-i="26">Worksheet 1: KPIs</a>
+<a class="raillink" href="#step-27" data-i="27">Worksheet 2: Operations Dashboard</a>
+<a class="raillink" href="#step-28" data-i="28">Worksheet 3: Story</a>
+<a class="raillink" href="#step-29" data-i="29">Concepts, pitfalls and submission</a>
+</div>
+<div class="mod-block"><div class="mod-head">Exercise 7: Maps<small>Counts, rates and distance</small></div>
+<a class="raillink" href="#step-30" data-i="30">Start here: Counts, rates and distance</a>
+<a class="raillink" href="#step-31" data-i="31">Worksheet 1: Orders by Zone (Map)</a>
+<a class="raillink" href="#step-32" data-i="32">Worksheet 2: Orders per 1,000 Residents</a>
+<a class="raillink" href="#step-33" data-i="33">Worksheet 3: Restaurants Near Downtown</a>
+<a class="raillink" href="#step-34" data-i="34">Concepts, pitfalls and submission</a>
+</div>
+<div class="mod-block"><div class="mod-head">Exercise 8: Actions<small>Filter, set and parameter actions</small></div>
+<a class="raillink" href="#step-35" data-i="35">Start here: Filter, set and parameter actions</a>
+<a class="raillink" href="#step-36" data-i="36">Worksheet 1: Compare Cuisines</a>
+<a class="raillink" href="#step-37" data-i="37">Worksheet 2: Delivery Benchmark</a>
+<a class="raillink" href="#step-38" data-i="38">Worksheet 3: Small Groups</a>
+<a class="raillink" href="#step-39" data-i="39">Concepts, pitfalls and submission</a>
+</div>
+<div class="mod-block"><div class="mod-head">Exercise 9: Distributions<small>Histograms, box plots and what an average hides</small></div>
+<a class="raillink" href="#step-40" data-i="40">Start here: Histograms, box plots and what an average hides</a>
+<a class="raillink" href="#step-41" data-i="41">Worksheet 1: Order Value</a>
+<a class="raillink" href="#step-42" data-i="42">Worksheet 2: Delivery Time by Zone</a>
+<a class="raillink" href="#step-43" data-i="43">Worksheet 3: Tip and Order Value</a>
+<a class="raillink" href="#step-44" data-i="44">Concepts, pitfalls and submission</a>
+</div>
+<div class="mod-block"><div class="mod-head">Exercise 10: Power BI Essentials<small>The same data and dashboard in a second tool</small></div>
+<a class="raillink" href="#step-45" data-i="45">Start here: The same data and dashboard in a second tool</a>
+<a class="raillink" href="#step-46" data-i="46">Worksheet 1: Model and Measures</a>
+<a class="raillink" href="#step-47" data-i="47">Worksheet 2: Rebuild the Dashboard</a>
+<a class="raillink" href="#step-48" data-i="48">Concepts, pitfalls and submission</a>
+</div>
+<div class="mod-block"><div class="mod-head">Exercise 11: Visualization with Python<small>pandas, matplotlib and seaborn, and the defaults that mislead</small></div>
+<a class="raillink" href="#step-49" data-i="49">Start here: pandas, matplotlib and seaborn, and the defaults that mislead</a>
+<a class="raillink" href="#step-50" data-i="50">Worksheet 1: Delivery Time by Zone</a>
+<a class="raillink" href="#step-51" data-i="51">Worksheet 2: Means, Medians and Error Bars</a>
+<a class="raillink" href="#step-52" data-i="52">Concepts, pitfalls and submission</a>
+</div>
+<div class="mod-block"><div class="mod-head">Exercise 12: AI-Assisted Visualization<small>Prompt, check and correct</small></div>
+<a class="raillink" href="#step-53" data-i="53">Start here: Prompt, check and correct</a>
+<a class="raillink" href="#step-54" data-i="54">Worksheet 1: Demand by Zone</a>
+<a class="raillink" href="#step-55" data-i="55">Worksheet 2: Tip Rate</a>
+<a class="raillink" href="#step-56" data-i="56">Concepts, pitfalls and submission</a>
+</div>
+<div class="mod-block"><div class="mod-head">Capstone<small>Choose a decision, build the answer, brief it</small></div>
+<a class="raillink" href="#step-57" data-i="57">Overview and dates</a>
+<a class="raillink" href="#step-58" data-i="58">Choose your path</a>
+<a class="raillink" href="#step-59" data-i="59">Proposal and build</a>
+<a class="raillink" href="#step-60" data-i="60">Your 7-minute briefing</a>
+</div>
+  </nav>
+
+  <main>
+    <p class="keyhint">Use the left and right arrow keys to move between steps.</p>
+
+<section class="step-card" data-i="0" id="step-0">
+<p class="eyebrow">Exercise 1 · Step 1 of 5</p>
+<h2>Start here: Dimensions, measures and your first three charts</h2>
+<p class="stepmeta">Tableau · 5 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise01_First_Views.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 1 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">By the end of tonight you will have built your first three charts and learned to say what one row means before you count anything.</p>
+<div class="stats"><div><b>40,000</b><span>orders in <span class="field">lse_orders.csv</span></span></div><div><b>3</b><span>worksheets</span></div><div><b>30</b><span>points</span></div><div><b>Jan 26</b><span>due, 11:59 PM</span></div></div>
+<h3>Why start with what one row means?</h3>
+<p class="muted">Most wrong charts start with a misunderstood field</p>
+<div class="cards"><div><b>Know the grain</b><p>In this file one row is one order. So we count orders with COUNTD(<span class="field">order_id</span>), and we say it out loud.</p></div><div><b>Labels vs. numbers</b><p>Dimensions slice the data and measures add it up. A customer ID is a label even though it looks like a number.</p></div><div><b>Check the dates</b><p>This data ends on November 15, 2026. Always find the last date before you read a trend.</p></div></div>
+<p><b>Data:</b> <span class="field">lse_orders.csv</span>: one row per order<br/><b>Reading:</b> Learning Tableau 2025, Ch 1<br/><b>Due:</b> Tuesday, January 26, 11:59 PM, with the Course Policy Quiz</p>
+<div class="stepnav"><span class="prev disabled">← Previous</span><a class="next" href="#step-1">Next step →</a></div></section>
+<section class="step-card" data-i="1" id="step-1">
+<p class="eyebrow">Exercise 1 · Step 2 of 5</p>
+<h2>Worksheet 1: Orders by Zone</h2>
+<p class="stepmeta">Tableau · 20 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise01_First_Views.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 1 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Count orders with COUNTD and compare zones</p>
+<ol class="do"><li><div>Connect to a Text file and choose <span class="field">lse_orders.csv</span>.</div><div class="see"><b>You should see:</b> The Data Source page shows 15 columns and a preview of the rows. One row is one order.</div></li><li><div>Check <span class="field">order_date</span>. If it shows Abc, click the icon and choose Date.</div><div class="see"><b>You should see:</b> A small calendar icon above <span class="field">order_date</span>, not Abc.</div></li><li><div>Create a calculated field: Orders = COUNTD([<span class="field">order_id</span>]).</div><div class="see"><b>You should see:</b> A green Orders pill appears under Measures in the Data pane.</div></li><li><div>Drag <span class="field">zone_id</span> to Rows and Orders to Columns. Sort descending and turn on mark labels.</div><div class="see"><b>You should see:</b> A horizontal bar chart with the longest bar on top: Z16 with 2,976.</div></li><li><div>Find the total: drag Orders to Text on a new sheet, or read the status bar.</div><div class="see"><b>You should see:</b> One number: 40,000.</div></li></ol>
+<div class="note"><p><b>Name the grain:</b> one row = one order, so COUNTD(<span class="field">order_id</span>) counts orders.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>How many orders are in the file, and which <span class="field">zone_id</span> has the most orders?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>40,000 orders. Z16 (Irving) has the most, 2,976. Fewest: Z30 (Southlake), 264.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Connect to Text file &gt; <span class="field">lse_orders.csv</span>.</li><li>Check that <span class="field">order_date</span> shows a calendar icon. If it shows Abc, click the icon and choose Date.</li><li>Create a calculated field: Orders = COUNTD([<span class="field">order_id</span>]).</li><li>Put <span class="field">zone_id</span> on Rows and Orders on Columns. Sort descending and turn on mark labels.</li><li>Find the total: drag Orders onto Text in a new sheet, or read the status bar.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-0">← Previous</a><a class="next" href="#step-2">Next step →</a></div></section>
+<section class="step-card" data-i="2" id="step-2">
+<p class="eyebrow">Exercise 1 · Step 3 of 5</p>
+<h2>Worksheet 2: Customers</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise01_First_Views.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 1 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">See why an ID is not a measure</p>
+<ol class="do"><li><div>Drag <span class="field">customer_id</span> to Columns.</div><div class="see"><b>You should see:</b> One bar labeled SUM(<span class="field">customer_id</span>) with a huge number: 518,190,840.</div></li><li><div>Right-click <span class="field">customer_id</span> in the Data pane and choose Convert to Dimension.</div><div class="see"><b>You should see:</b> The pill turns blue and moves up to Dimensions.</div></li><li><div>Create Customers = COUNTD([<span class="field">customer_id</span>]) and show it as a single number.</div><div class="see"><b>You should see:</b> 4,810 distinct customers.</div></li><li><div>Add status to Filters, keep Delivered, and note the count. Then remove the filter.</div><div class="see"><b>You should see:</b> Orders drops to 38,576 with the filter on, and returns to 40,000 when you remove it.</div></li></ol>
+<div class="note"><p><b>Rule of thumb:</b> if adding it up makes no sense, it is a dimension, not a measure.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>What number did SUM(<span class="field">customer_id</span>) show? How many distinct customers placed an order? How many orders were delivered?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>SUM = 518,190,840 (meaningless). 4,810 customers. 38,576 delivered orders (3.6% were cancelled).</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Drag <span class="field">customer_id</span> to Columns. Tableau shows SUM(<span class="field">customer_id</span>). Write down that number.</li><li>Right-click <span class="field">customer_id</span> in the Data pane &gt; Convert to Dimension.</li><li>Create Customers = COUNTD([<span class="field">customer_id</span>]) and show it as a single number.</li><li>Add status to Filters and keep only Delivered. Note the delivered count, then remove the filter.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-1">← Previous</a><a class="next" href="#step-3">Next step →</a></div></section>
+<section class="step-card" data-i="3" id="step-3">
+<p class="eyebrow">Exercise 1 · Step 4 of 5</p>
+<h2>Worksheet 3: Orders by Month</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise01_First_Views.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 1 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Build a line chart and spot a partial month</p>
+<ol class="do"><li><div>Right-click-drag <span class="field">order_date</span> to Columns and choose the green MONTH(<span class="field">order_date</span>).</div><div class="see"><b>You should see:</b> A green continuous pill, with January 2025 through November 2026 on the axis.</div></li><li><div>Put Orders on Rows.</div><div class="see"><b>You should see:</b> A line chart with a peak at October 2026 (2,446) and a sharp drop at the last point.</div></li><li><div>Hover over the last point.</div><div class="see"><b>You should see:</b> November 2026 shows 1,182 orders. The data ends Nov 15, so that is half a month.</div></li></ol>
+<div class="note"><p><b>Say it in your caption:</b> the last month is partial, so the drop is not a real decline.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>Which complete month had the most orders, and how many? How many orders does November 2026 show?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>October 2026 had the most, 2,446. November 2026 shows 1,182 because the data ends Nov 15: half a month, not a decline.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Right-click-drag <span class="field">order_date</span> to Columns and choose the green MONTH(<span class="field">order_date</span>) (continuous).</li><li>Put Orders on Rows to make a line chart.</li><li>Hover over the last point on the line.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-2">← Previous</a><a class="next" href="#step-4">Next step →</a></div></section>
+<section class="step-card" data-i="4" id="step-4">
+<p class="eyebrow">Exercise 1 · Step 5 of 5</p>
+<h2>Concepts, pitfalls and submission</h2>
+<p class="stepmeta">Tableau · 10 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise01_First_Views.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 1 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<h3>Dimensions and measures at a glance</h3>
+<p class="muted">What each piece does, and the trap to avoid</p>
+<table><tr><th>Idea</th><th>What it means, and the trap</th></tr><tr><th>Dimension</th><td>A label you slice by (<span class="field">zone_id</span>, status, <span class="field">customer_id</span>). Blue pill. Trap: an ID that looks like a number.</td></tr><tr><th>Measure</th><td>A number you add up or average (subtotal, <span class="field">delivery_minutes</span>). Green pill.</td></tr><tr><th>COUNTD</th><td>Counts distinct values. Use it for orders and customers, not SUM.</td></tr><tr><th>Discrete vs. continuous</th><td>Blue pills make headers. Green pills make axes. A green MONTH gives a smooth line.</td></tr><tr><th>Grain</th><td>What one row represents. Write it down before you count anything.</td></tr><tr><th>Partial period</th><td>Check the last date in the data before you read a trend.</td></tr></table>
+<h3>Common pitfalls</h3>
+<div class="cards"><div class="cardwarn"><b>SUM of <span class="field">customer_id</span></b><p>Convert it to a Dimension and count with COUNTD([<span class="field">customer_id</span>]).</p></div><div class="cardwarn"><b>Forgotten status filter</b><p>Remove the Delivered filter before you move on, or your counts will be off.</p></div><div class="cardwarn"><b>Calling November a decline</b><p>The data ends Nov 15. Label it partial or end the chart at October.</p></div><div class="cardwarn"><b><span class="field">order_date</span> shows Abc</b><p>Click the icon on the data source page and choose Date.</p></div></div>
+<h3>Check yourself</h3>
+<details><summary>A column holds customer IDs like 12730. How should Tableau treat it?</summary><ul><li class="">As a measure. Use SUM to add the IDs.</li><li class="ok">As a dimension. Count customers with COUNTD. ✓</li><li class="">As a date, because it has digits.</li></ul><p>Answer B. If adding it up makes no sense, it is a dimension.</p></details>
+<details><summary>The line drops sharply at November 2026. What should your caption say?</summary><ul><li class="">Orders are declining fast.</li><li class="ok">The data ends Nov 15, so the last month is partial. ✓</li><li class="">Delete the last point and say nothing.</li></ul><p>Answer B. Name the partial period so a reader is not misled.</p></details>
+<h3>Captions</h3>
+<p class="muted">One caption under each worksheet, using your checkpoint numbers.</p>
+<ol><li>What does this view show, and which zone stands out? Use your two checkpoint numbers.</li><li>Why did SUM(<span class="field">customer_id</span>) give a useless number, and what did you do about it?</li><li>Which month peaked, and why is the last point misleading?</li></ol>
+<div class="deliv"><h3>Before you submit</h3><ul><li>One packaged workbook (.twbx)</li><li>Three worksheets named: Worksheet 1: Orders by Zone · Worksheet 2: Customers · Worksheet 3: Orders by Month</li><li>A caption under each worksheet that uses your checkpoint numbers</li><li>Course Policy Quiz completed</li></ul></div>
+<p><b>Due:</b> Tuesday, January 26, 11:59 PM, with the Course Policy Quiz</p>
+<p class="muted">Help: post on the discussion board first with the exercise number, step number and a screenshot.</p>
+<div class="stepnav"><a class="prev" href="#step-3">← Previous</a><a class="next" href="#step-5">Next step →</a></div></section>
+<section class="step-card" data-i="5" id="step-5">
+<p class="eyebrow">Exercise 2 · Step 1 of 5</p>
+<h2>Start here: Baselines, rates and how charts can mislead</h2>
+<p class="stepmeta">Tableau · 5 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise02_Visual_Encoding.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 2 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">By the end of tonight you will have broken a chart on purpose by changing its axis, replaced a stacked bar with a rate, and measured how distance drives delivery time.</p>
+<div class="stats"><div><b>33.2</b><span>average delivery minutes</span></div><div><b>3</b><span>worksheets</span></div><div><b>30</b><span>points</span></div><div><b>Feb 2</b><span>due, 11:59 PM</span></div></div>
+<h3>Why does the way we draw a chart matter?</h3>
+<p class="muted">The same numbers can tell a true story or a misleading one</p>
+<div class="cards"><div><b>Bars start at zero</b><p>A bar's length is the number. Cut off the bottom and a small gap looks huge.</p></div><div><b>Rates beat counts</b><p>A rate puts groups of different sizes on the same footing. Show the count too.</p></div><div><b>Look for a second factor</b><p>A trend line tells you what moves together. It does not say why.</p></div></div>
+<div class="note"><p><b>Last week (Exercise 1: First Views: dimensions, measures and your first three charts)</b><ul><li><b>Say the grain.</b> One row is one order, so we count orders with COUNTD(<span class="field">order_id</span>).</li><li><b>IDs are dimensions.</b> SUM(<span class="field">customer_id</span>) gave 518,190,840, which means nothing. We counted 4,810 customers with COUNTD.</li><li><b>Partial months.</b> The data ends Nov 15, 2026, so November's 1,182 orders is half a month, not a decline.</li></ul><p><b>Most common miss:</b> Leaving the Delivered filter on, or calling November a decline. Check both before you submit.</p></p></div>
+<p><b>Data:</b> <span class="field">lse_orders.csv</span> (or your Exercise 1 workbook)<br/><b>Reading:</b> Learning Tableau 2025, Ch 3<br/><b>Due:</b> Tuesday, February 2, 11:59 PM</p>
+<div class="stepnav"><a class="prev" href="#step-4">← Previous</a><a class="next" href="#step-6">Next step →</a></div></section>
+<section class="step-card" data-i="6" id="step-6">
+<p class="eyebrow">Exercise 2 · Step 2 of 5</p>
+<h2>Worksheet 1: Delivery Time by Zone</h2>
+<p class="stepmeta">Tableau · 20 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise02_Visual_Encoding.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 2 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Break a bar chart on purpose, then fix it</p>
+<ol class="do"><li><div>Filter status to Delivered.</div><div class="see"><b>You should see:</b> The status filter shows only Delivered. Cancelled orders have no delivery time.</div></li><li><div>Put <span class="field">zone_id</span> on Rows and AVG(<span class="field">delivery_minutes</span>) on Columns. Sort descending and turn on labels.</div><div class="see"><b>You should see:</b> A bar chart with Z26 on top at 48.7 and Z02 at the bottom at 22.7.</div></li><li><div>Edit the axis: Range Fixed, start at 20. Take a screenshot.</div><div class="see"><b>You should see:</b> The shortest bars shrink to almost nothing, so the gaps look much bigger than they are.</div></li><li><div>Set the axis back to Automatic.</div><div class="see"><b>You should see:</b> The axis starts at zero again and the bars are honest.</div></li></ol>
+<div class="note"><p><b>Rule:</b> a bar chart must start at zero, because the bar's length is the value.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>What is the average delivery time across all delivered orders? Which zone is fastest and which is slowest, and what are their averages?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Overall 33.2 min. Fastest: Z02 Uptown, 22.7. Slowest: Z26 Denton, 48.7.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Filter status to Delivered.</li><li>Put <span class="field">zone_id</span> on Rows and AVG(<span class="field">delivery_minutes</span>) on Columns. Sort descending; turn on labels.</li><li>Right-click the axis &gt; Edit Axis &gt; Range Fixed, start at 20. Look at how the bars change. Take a screenshot.</li><li>Set the axis back to Automatic so it starts at zero.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-5">← Previous</a><a class="next" href="#step-7">Next step →</a></div></section>
+<section class="step-card" data-i="7" id="step-7">
+<p class="eyebrow">Exercise 2 · Step 3 of 5</p>
+<h2>Worksheet 2: Cancellations</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise02_Visual_Encoding.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 2 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Replace a stacked bar with a rate</p>
+<ol class="do"><li><div>Make a stacked bar: <span class="field">order_type</span> on Rows, Orders on Columns, status on Color.</div><div class="see"><b>You should see:</b> A huge Standard bar and a tiny Catering bar. The cancelled slice is hard to see.</div></li><li><div>Replace it with a rate: <span class="field">order_type</span> on Rows, Cancel Rate on Columns, labels on.</div><div class="see"><b>You should see:</b> Two short bars: Standard 3.6% and Catering 2.2%.</div></li><li><div>Add Orders to the Label or Tooltip.</div><div class="see"><b>You should see:</b> Each rate now shows its order count: 39,498 Standard and 502 Catering.</div></li></ol>
+<div class="note"><p><b>Show the denominator:</b> a rate from 502 orders is less certain than a rate from 39,498.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>What is the overall cancellation rate? What is it for Standard and for Catering orders, and how many orders of each type are there?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Overall 3.6%. Standard 3.6% (39,498 orders). Catering 2.2% (502 orders, a small group).</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Make a stacked bar: <span class="field">order_type</span> on Rows, Orders on Columns, status on Color.</li><li>Replace it with a rate: <span class="field">order_type</span> on Rows and Cancel Rate on Columns, with labels.</li><li>Add Orders to the Label or Tooltip so readers see how many orders are behind each rate.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-6">← Previous</a><a class="next" href="#step-8">Next step →</a></div></section>
+<section class="step-card" data-i="8" id="step-8">
+<p class="eyebrow">Exercise 2 · Step 4 of 5</p>
+<h2>Worksheet 3: Distance and Delivery Time</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise02_Visual_Encoding.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 2 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Scatter plot and trend line</p>
+<ol class="do"><li><div>Filter to Delivered. Put <span class="field">distance_mi</span> on Columns and <span class="field">delivery_minutes</span> on Rows.</div><div class="see"><b>You should see:</b> A single dot, because Tableau is averaging everything.</div></li><li><div>Turn off Analysis &gt; Aggregate Measures and set opacity to about 20%.</div><div class="see"><b>You should see:</b> A cloud of tens of thousands of dots. Dark areas show where orders pile up.</div></li><li><div>Drag Trend Line &gt; Linear from the Analytics pane, then Describe Trend Line.</div><div class="see"><b>You should see:</b> An upward line. R-squared about 0.79 and a slope of about 4.1 minutes per mile.</div></li></ol>
+<div class="note"><p><b>Plain words:</b> R-squared 0.79 means distance explains about 79% of the variation in delivery time.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>What are the R-squared and the slope of the trend line? Roughly how many extra minutes does each additional mile add?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>R-squared about 0.79. Slope about 4.1 minutes per mile.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Filter to Delivered. Put <span class="field">distance_mi</span> on Columns and <span class="field">delivery_minutes</span> on Rows.</li><li>Turn off Analysis &gt; Aggregate Measures so each order is a mark. Lower the opacity (Color &gt; Opacity) to about 20%.</li><li>Analytics pane &gt; drag Trend Line &gt; Linear. Right-click the line &gt; Describe Trend Line.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-7">← Previous</a><a class="next" href="#step-9">Next step →</a></div></section>
+<section class="step-card" data-i="9" id="step-9">
+<p class="eyebrow">Exercise 2 · Step 5 of 5</p>
+<h2>Concepts, pitfalls and submission</h2>
+<p class="stepmeta">Tableau · 10 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise02_Visual_Encoding.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 2 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<h3>Visual encoding at a glance</h3>
+<p class="muted">What each choice does to a reader</p>
+<table><tr><th>Idea</th><th>What it means, and the trap</th></tr><tr><th>Zero baseline</th><td>Bars encode length, so they must start at zero. A cut axis exaggerates differences.</td></tr><tr><th>Rate vs. count</th><td>A rate compares groups of different sizes. Show the count so readers see the group size.</td></tr><tr><th>Small groups</th><td>Catering has 502 orders. A rate from a small group moves more by chance.</td></tr><tr><th>Aggregate Measures</th><td>On, Tableau averages the points. Off, every order is a mark.</td></tr><tr><th>Trend line</th><td>Shows how two measures move together. R-squared is how much of the variation it explains.</td></tr><tr><th>Second factor</th><td>A zone can look slow because it is far away. Distance may be the real driver.</td></tr></table>
+<h3>Common pitfalls</h3>
+<div class="cards"><div class="cardwarn"><b>Axis left at 20</b><p>Set the axis back to Automatic so the bars start at zero before you submit.</p></div><div class="cardwarn"><b>Rate without a count</b><p>Add Orders to the label or tooltip so a reader sees the group size.</p></div><div class="cardwarn"><b>Aggregate Measures still on</b><p>Turn it off, or the scatter plot shows one dot.</p></div><div class="cardwarn"><b>Calling the trend causal</b><p>Say distance is associated with delivery time and explains most of it, not that it is the only cause.</p></div></div>
+<h3>Check yourself</h3>
+<details><summary>A bar chart's axis starts at 20 instead of 0. What happens?</summary><ul><li class="">Nothing. The values are the same.</li><li class="ok">Small differences look much bigger than they are. ✓</li><li class="">The chart becomes more accurate.</li></ul><p>Answer B. Bar length encodes the value, so cutting the bottom exaggerates the gaps.</p></details>
+<details><summary>Catering has a 2.2% cancel rate from 502 orders. What should your caption say?</summary><ul><li class="">Catering is the best-performing type.</li><li class="ok">The group is small, so the rate is less certain. ✓</li><li class="">Standard has the same rate, so ignore it.</li></ul><p>Answer B. Show the count and say the group is small.</p></details>
+<h3>Captions</h3>
+<p class="muted">One caption under each worksheet, using your checkpoint numbers.</p>
+<ol><li>How did starting the axis at 20 change what a reader would conclude? Why must a bar chart start at zero?</li><li>Why is the rate chart easier to read than the stacked bar? What does a reader need to know about Catering before trusting its rate?</li><li>What does the trend line tell a manager about delivery time? What does R-squared mean here, in plain words?</li></ol>
+<div class="deliv"><h3>Before you submit</h3><ul><li>One packaged workbook (.twbx)</li><li>Three worksheets named: Worksheet 1: Delivery Time by Zone · Worksheet 2: Cancellations · Worksheet 3: Distance and Delivery Time</li><li>A caption under each worksheet that uses your checkpoint numbers</li><li>Axis set back to zero on Worksheet 1</li></ul></div>
+<p><b>Due:</b> Tuesday, February 2, 11:59 PM</p>
+<p class="muted">Help: post on the discussion board first with the exercise number, step number and a screenshot.</p>
+<div class="stepnav"><a class="prev" href="#step-8">← Previous</a><a class="next" href="#step-10">Next step →</a></div></section>
+<section class="step-card" data-i="10" id="step-10">
+<p class="eyebrow">Exercise 3 · Step 1 of 5</p>
+<h2>Start here: Relationships, joins, grain and clean keys</h2>
+<p class="stepmeta">Tableau · 5 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise03_Connecting_Data.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 3 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">By the end of tonight you will have seen a join inflate an average, fixed a join that loses rows, and built the data model you will use for the rest of the course.</p>
+<div class="stats"><div><b>6</b><span>files to connect</span></div><div><b>3</b><span>worksheets</span></div><div><b>30</b><span>points</span></div><div><b>Feb 9</b><span>due, 11:59 PM</span></div></div>
+<h3>Why do connections matter?</h3>
+<p class="muted">Most wrong numbers start with how tables are connected</p>
+<div class="cards"><div><b>Know each table's grain</b><p>Write "One row represents one ___" for every file before you connect anything.</p></div><div><b>Joins can multiply rows</b><p>Join orders to order items and each order repeats once per item. Averages shift.</p></div><div><b>Keys must match</b><p>Messy restaurant names silently drop rows from a left join. Check for Nulls.</p></div></div>
+<div class="note"><p><b>Last week (Exercise 2: Visual Encoding: baselines, rates and how charts can mislead)</b><ul><li><b>Zero baseline.</b> Bars start at zero. Truncating at 20 made small gaps look huge.</li><li><b>Rates plus counts.</b> Standard cancelled 3.6% of 39,498 orders. Catering 2.2% of just 502.</li><li><b>Distance drives time.</b> R-squared about 0.79, about 4.1 extra minutes per mile.</li></ul><p><b>Most common miss:</b> Leaving the axis cut off, or showing a rate without its order count. Check both on your workbook.</p></p></div>
+<p><b>Data:</b> <span class="field">lse_orders</span>, <span class="field">order_items</span>, restaurants, <span class="field">restaurant_ratings</span>, customers, zones<br/><b>Reading:</b> Learning Tableau 2025, Ch 2 and 13; Relationships and Joins fact sheet<br/><b>Due:</b> Tuesday, February 9, 11:59 PM</p>
+<div class="stepnav"><a class="prev" href="#step-9">← Previous</a><a class="next" href="#step-11">Next step →</a></div></section>
+<section class="step-card" data-i="11" id="step-11">
+<p class="eyebrow">Exercise 3 · Step 2 of 5</p>
+<h2>Worksheet 1: Fan-out</h2>
+<p class="stepmeta">Tableau · 20 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise03_Connecting_Data.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 3 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Watch a join inflate an average</p>
+<ol class="do"><li><div>New data source: <span class="field">lse_orders.csv</span>. Open the physical layer, drag <span class="field">lse_order_items.csv</span> next to it and join on <span class="field">order_id</span>.</div><div class="see"><b>You should see:</b> Two tables joined on <span class="field">order_id</span>. The preview now has more rows than orders.</div></li><li><div>Build a sheet with AVG(<span class="field">delivery_fee</span>) and Number of Records.</div><div class="see"><b>You should see:</b> Number of Records is 96,748 and the average fee is 4.26.</div></li><li><div>Make a second data source with <span class="field">lse_orders.csv</span> alone. Show AVG(<span class="field">delivery_fee</span>) and COUNTD(<span class="field">order_id</span>).</div><div class="see"><b>You should see:</b> 40,000 orders and an average fee of 3.66. Same orders, different average.</div></li></ol>
+<div class="note"><p><b>Why it rises:</b> catering orders have many items and high fees, so they repeat the most.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>How many rows does the joined data have, and how many orders? What is the average delivery fee in each data source?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>96,748 joined rows vs. 40,000 orders. Average fee 4.26 joined vs. 3.66 orders only.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Create a new data source with <span class="field">lse_orders.csv</span>. Open the physical layer and drag <span class="field">lse_order_items.csv</span> next to it (inner join on <span class="field">order_id</span>).</li><li>Build a sheet with AVG(<span class="field">delivery_fee</span>) and Number of Records (or COUNT of <span class="field">order_item_id</span>).</li><li>Create a second data source with <span class="field">lse_orders.csv</span> alone and show AVG(<span class="field">delivery_fee</span>) and COUNTD(<span class="field">order_id</span>).</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-10">← Previous</a><a class="next" href="#step-12">Next step →</a></div></section>
+<section class="step-card" data-i="12" id="step-12">
+<p class="eyebrow">Exercise 3 · Step 3 of 5</p>
+<h2>Worksheet 2: Restaurant Ratings</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise03_Connecting_Data.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 3 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Fix a join that loses rows</p>
+<ol class="do"><li><div>New data source: <span class="field">lse_restaurants.csv</span>. Left join <span class="field">lse_restaurant_ratings.csv</span> on <span class="field">restaurant_name</span> = restaurant.</div><div class="see"><b>You should see:</b> The join is set up and the preview shows an <span class="field">avg_rating</span> column.</div></li><li><div>Count the restaurants with a Null <span class="field">avg_rating</span>.</div><div class="see"><b>You should see:</b> 31 of 250 restaurants have no rating. Their names did not match.</div></li><li><div>Edit the join with a join calculation: UPPER(TRIM([restaurant])) on the right, UPPER([<span class="field">restaurant_name</span>]) on the left.</div><div class="see"><b>You should see:</b> The Null count drops to 0. Every restaurant now matches.</div></li><li><div>Build AVG(<span class="field">avg_rating</span>) by cuisine and sort it.</div><div class="see"><b>You should see:</b> Vietnamese is highest at 4.32 and Burgers is lowest at 3.98.</div></li></ol>
+<div class="note"><p><b>Check the Nulls:</b> a left join hides lost matches as Null, so always count them.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>How many restaurants had no rating before you cleaned the key, and how many after? Which cuisine has the highest average rating and which the lowest?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>31 of 250 unrated before; 0 after. Highest: Vietnamese 4.32. Lowest: Burgers 3.98.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>New data source: <span class="field">lse_restaurants.csv</span>. Open its physical layer and left join <span class="field">lse_restaurant_ratings.csv</span> on <span class="field">restaurant_name</span> = restaurant.</li><li>Count restaurants with a Null <span class="field">avg_rating</span>.</li><li>Edit the join. On the right side choose Create Join Calculation and enter UPPER(TRIM([restaurant])); on the left, UPPER([<span class="field">restaurant_name</span>]).</li><li>Build AVG(<span class="field">avg_rating</span>) by cuisine, sorted.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-11">← Previous</a><a class="next" href="#step-13">Next step →</a></div></section>
+<section class="step-card" data-i="13" id="step-13">
+<p class="eyebrow">Exercise 3 · Step 4 of 5</p>
+<h2>Worksheet 3: Data Model and Audit</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise03_Connecting_Data.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 3 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Build the course data model</p>
+<ol class="do"><li><div>New data source. Drag <span class="field">lse_orders.csv</span> to the logical layer canvas.</div><div class="see"><b>You should see:</b> One table on the canvas: orders.</div></li><li><div>Relate <span class="field">lse_customers</span> (<span class="field">customer_id</span>), <span class="field">lse_restaurants</span> (<span class="field">restaurant_id</span>) and <span class="field">lse_zones</span> (<span class="field">zone_id</span>) to orders.</div><div class="see"><b>You should see:</b> Orders in the middle with three relationship lines. No line between restaurants and zones.</div></li><li><div>Build an audit sheet: row counts, first and last <span class="field">order_date</span>, Null <span class="field">delivery_minutes</span>.</div><div class="see"><b>You should see:</b> Orders 40,000; <span class="field">order_items</span> 96,748; customers 6,000; restaurants 250; zones 30. Dates 2025-01-01 to 2026-11-15.</div></li><li><div>Filter status = Cancelled and compare the count with the Nulls.</div><div class="see"><b>You should see:</b> 1,424 cancelled orders, the same as the Null <span class="field">delivery_minutes</span>.</div></li></ol>
+<div class="note"><p><b>Hand in the grain list:</b> One row represents one ___, for every table in your model.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>What is the order date range? How many orders have a Null <span class="field">delivery_minutes</span>, and what do they have in common?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>2025-01-01 to 2026-11-15. 1,424 Null <span class="field">delivery_minutes</span>, exactly the cancelled orders.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>New data source in the logical layer: drag <span class="field">lse_orders.csv</span> to the canvas, then relate <span class="field">lse_customers.csv</span> (<span class="field">customer_id</span>), <span class="field">lse_restaurants.csv</span> (<span class="field">restaurant_id</span>) and <span class="field">lse_zones.csv</span> (<span class="field">zone_id</span>) to it.</li><li>Do not also relate restaurants to zones; that would create a second path between the same tables.</li><li>Build an audit sheet with the row count of each table, the first and last <span class="field">order_date</span>, and the number of Null <span class="field">delivery_minutes</span>.</li><li>Filter status = Cancelled and compare the count with the Nulls.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-12">← Previous</a><a class="next" href="#step-14">Next step →</a></div></section>
+<section class="step-card" data-i="14" id="step-14">
+<p class="eyebrow">Exercise 3 · Step 5 of 5</p>
+<h2>Concepts, pitfalls and submission</h2>
+<p class="stepmeta">Tableau · 10 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise03_Connecting_Data.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 3 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<h3>Connecting data at a glance</h3>
+<p class="muted">What each idea means, and the trap</p>
+<table><tr><th>Idea</th><th>What it means, and the trap</th></tr><tr><th>Grain</th><td>What one row represents. Write it for every table before you connect.</td></tr><tr><th>Relationship</th><td>A flexible link that keeps each table at its own level. Safer than a join for this model.</td></tr><tr><th>Join</th><td>Combines rows into one table. An inner join to items repeats each order once per item.</td></tr><tr><th>Fan-out</th><td>When a join repeats rows, counts and averages change. Check Number of Records.</td></tr><tr><th>Key</th><td>The matching field. Messy keys (spaces, case) lose matches. Clean with a join calculation.</td></tr><tr><th>Null audit</th><td>Count Nulls and ask why. Here every Null delivery time is a cancelled order.</td></tr></table>
+<h3>Common pitfalls</h3>
+<div class="cards"><div class="cardwarn"><b>Trusting the joined average</b><p>Check Number of Records against COUNTD(<span class="field">order_id</span>). If they differ, rows repeated.</p></div><div class="cardwarn"><b>Not counting Nulls</b><p>After a left join, count Null <span class="field">avg_rating</span>. 31 means messy keys.</p></div><div class="cardwarn"><b>Relating restaurants to zones</b><p>That makes a second path between the same tables. Relate everything to orders only.</p></div><div class="cardwarn"><b>Forgetting the grain list</b><p>Hand in One row represents one ___ for each table with Worksheet 3.</p></div></div>
+<h3>Check yourself</h3>
+<details><summary>After joining orders to order items, the average delivery fee goes up. Why?</summary><ul><li class="">The join added new orders.</li><li class="ok">Orders with many items repeat, and catering orders have high fees. ✓</li><li class="">Tableau rounded the numbers.</li></ul><p>Answer B. A join repeats each order once per item, so heavy orders count more.</p></details>
+<details><summary>31 restaurants show a Null rating after a left join. What is the most likely cause?</summary><ul><li class="">They have no customers.</li><li class="ok">Their names did not match, because of spaces or case. ✓</li><li class="">Tableau ignores some rows.</li></ul><p>Answer B. Clean the key with UPPER(TRIM()) in a join calculation and the Nulls go to zero.</p></details>
+<h3>Captions</h3>
+<p class="muted">One caption under each worksheet, using your checkpoint numbers.</p>
+<ol><li>Why is the average delivery fee higher after the join? Which orders are counted more than once, and why does that raise the average?</li><li>What was wrong with the keys, and how did you find it? What would a report have shown if nobody had checked the Nulls?</li><li>List the grain of each table in your model. Is the data ready to use? Name one limit a reader should know about.</li></ol>
+<div class="deliv"><h3>Before you submit</h3><ul><li>One packaged workbook (.twbx)</li><li>Three worksheets named: Worksheet 1: Fan-out · Worksheet 2: Restaurant Ratings · Worksheet 3: Data Model and Audit</li><li>A caption under each worksheet that uses your checkpoint numbers</li><li>Your grain list: One row represents one ___ for each table</li></ul></div>
+<p><b>Due:</b> Tuesday, February 9, 11:59 PM</p>
+<p class="muted">Help: post on the discussion board first with the exercise number, step number and a screenshot.</p>
+<div class="stepnav"><a class="prev" href="#step-13">← Previous</a><a class="next" href="#step-15">Next step →</a></div></section>
+<section class="step-card" data-i="15" id="step-15">
+<p class="eyebrow">Exercise 4 · Step 1 of 5</p>
+<h2>Start here: Ratios, IF logic and level of detail (LOD)</h2>
+<p class="stepmeta">Tableau · 5 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise04_Calculations.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 4 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">By the end of tonight you will know which of two tip-rate formulas answers which question, have sorted orders into groups with IF logic, and counted repeat customers with an LOD.</p>
+<div class="stats"><div><b>15.5%</b><span>vs. 13.0%: one tip rate, two answers</span></div><div><b>3</b><span>worksheets</span></div><div><b>30</b><span>points</span></div><div><b>Feb 16</b><span>due, 11:59 PM</span></div></div>
+<h3>Why do calculations need care?</h3>
+<p class="muted">Two formulas can share a name and give different answers</p>
+<div class="cards"><div><b>Average of ratios vs. ratio of sums</b><p>AVG(tip / subtotal) and SUM(tip) / SUM(subtotal) answer different questions.</p></div><div><b>Order of IF tests</b><p>Tableau stops at the first true test, so the order of conditions changes the result.</p></div><div><b>Levels of detail</b><p>A FIXED LOD counts at the customer level, no matter what is in the view.</p></div></div>
+<div class="note"><p><b>Last week (Exercise 3: Connecting Data: relationships, joins, grain and clean keys)</b><ul><li><b>Know each grain.</b> Orders, order items, customers, restaurants and zones each have their own grain.</li><li><b>Joins fan out.</b> 96,748 joined rows vs. 40,000 orders moved the average fee from 3.66 to 4.26.</li><li><b>Audit your keys.</b> 31 of 250 restaurants were unrated until the key was cleaned.</li></ul><p><b>Most common miss:</b> Relating restaurants to zones, or skipping the Null count. Check your model before we build on it.</p></p></div>
+<p><b>Data:</b> Your Exercise 3 data model<br/><b>Reading:</b> Learning Tableau 2025, Ch 4 and 5; Calculated Fields and LOD fact sheets<br/><b>Due:</b> Tuesday, February 16, 11:59 PM</p>
+<div class="stepnav"><a class="prev" href="#step-14">← Previous</a><a class="next" href="#step-16">Next step →</a></div></section>
+<section class="step-card" data-i="16" id="step-16">
+<p class="eyebrow">Exercise 4 · Step 2 of 5</p>
+<h2>Worksheet 1: Tip Rate Two Ways</h2>
+<p class="stepmeta">Tableau · 20 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise04_Calculations.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 4 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Average of ratios vs. ratio of sums</p>
+<ol class="do"><li><div>Put status on Filters and keep only Delivered.</div><div class="see"><b>You should see:</b> Only Delivered is checked. Worksheets 1 and 2 use this filter.</div></li><li><div>Create Tip Rate (avg of ratios) = AVG([tip] / [subtotal]).</div><div class="see"><b>You should see:</b> A new measure. Format it as a percentage with 1 decimal.</div></li><li><div>Create Tip Rate (ratio of sums) = SUM([tip]) / SUM([subtotal]) and format it the same way.</div><div class="see"><b>You should see:</b> A second measure with the same format.</div></li><li><div>Show both side by side, then add <span class="field">order_type</span> to Rows.</div><div class="see"><b>You should see:</b> Avg of ratios 15.5% and ratio of sums 13.0% overall. Standard ratio of sums is 15.3%.</div></li></ol>
+<div class="note"><p><b>Why they differ:</b> small orders with the $2 minimum tip have very high percentages and pull the average of ratios up.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>What does each formula return for all delivered orders? What is the ratio of sums for Standard orders only?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Avg of ratios 15.5%; ratio of sums 13.0%; Standard ratio of sums 15.3%.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Set status to Delivered on Worksheets 1 and 2.</li><li>Create Tip Rate (avg of ratios) = AVG([tip] / [subtotal]).</li><li>Create Tip Rate (ratio of sums) = SUM([tip]) / SUM([subtotal]). Format both as percentages, 1 decimal.</li><li>Show both side by side, then add <span class="field">order_type</span> to Rows.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-15">← Previous</a><a class="next" href="#step-17">Next step →</a></div></section>
+<section class="step-card" data-i="17" id="step-17">
+<p class="eyebrow">Exercise 4 · Step 3 of 5</p>
+<h2>Worksheet 2: Order Size Groups</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise04_Calculations.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 4 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Sort orders into groups with IF logic</p>
+<ol class="do"><li><div>Create the Order Size calculation with IF / ELSEIF tests, biggest cutoff first.</div><div class="see"><b>You should see:</b> A new dimension, Order Size, in the Data pane.</div></li><li><div>Put Order Size on Rows and Orders on Columns. Drag the headers into small-to-largest order.</div><div class="see"><b>You should see:</b> Four bars: Small 7,098; Medium 16,881; Large 12,371; top group 2,226.</div></li></ol>
+<div class="note"><p><b>Order matters:</b> test the biggest cutoff first. Tableau stops at the first true test.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>How many delivered orders fall into each size group?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Small (under $15): 7,098. Medium ($15–29.99): 16,881. Large ($30–59.99): 12,371. Top group ($60+): 2,226.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Create Order Size: IF [subtotal] &gt;= 60 THEN the top group ELSEIF [subtotal] &gt;= 30 THEN Large ELSEIF [subtotal] &gt;= 15 THEN Medium ELSE Small END.</li><li>Show Orders by Order Size, sorted from small to largest (drag the headers into order).</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-16">← Previous</a><a class="next" href="#step-18">Next step →</a></div></section>
+<section class="step-card" data-i="18" id="step-18">
+<p class="eyebrow">Exercise 4 · Step 4 of 5</p>
+<h2>Worksheet 3: Repeat Customers</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise04_Calculations.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 4 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Count at the customer level with LOD</p>
+<ol class="do"><li><div>Start a new sheet with no status filter. Create Orders per Customer = {FIXED [<span class="field">customer_id</span>] : COUNTD([<span class="field">order_id</span>])}.</div><div class="see"><b>You should see:</b> A new measure. Dropped on Text with <span class="field">customer_id</span>, it gives each customer's order count.</div></li><li><div>Create Repeat Customer = IIF([Orders per Customer] &gt;= 2, "Repeat", "One-time") and show the share of customers.</div><div class="see"><b>You should see:</b> About 82.9% Repeat and 17.1% One-time.</div></li><li><div>Create First Order Month with a FIXED LOD using MIN(DATETRUNC("month", [<span class="field">order_date</span>])).</div><div class="see"><b>You should see:</b> A date field: the month each customer first ordered.</div></li><li><div>Show the share of Repeat customers by First Order Month.</div><div class="see"><b>You should see:</b> 99.4% for Jan 2025, then falling to 29.2% for Oct 2026 and 8.5% for Nov 2026.</div></li></ol>
+<div class="note"><p><b>Unfinished cohorts:</b> newer customers haven't had time to reorder, so a low repeat share is not a collapse.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>What share of ordering customers are repeat customers? What is the repeat share for customers whose first order was in January 2025, and in October and November 2026?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>82.9% repeat (average 8.3 orders per customer). Jan 2025: 99.4%. Oct 2026: 29.2%. Nov 2026: 8.5%.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Start a new sheet with no status filter, so every order counts.</li><li>Create Orders per Customer = {FIXED [<span class="field">customer_id</span>] : COUNTD([<span class="field">order_id</span>])}.</li><li>Create Repeat Customer = IIF([Orders per Customer] &gt;= 2, "Repeat", "One-time") and show the share of customers in each.</li><li>Create First Order Month = {FIXED [<span class="field">customer_id</span>] : MIN(DATETRUNC("month", [<span class="field">order_date</span>]))}. Show the share of Repeat customers by First Order Month.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-17">← Previous</a><a class="next" href="#step-19">Next step →</a></div></section>
+<section class="step-card" data-i="19" id="step-19">
+<p class="eyebrow">Exercise 4 · Step 5 of 5</p>
+<h2>Concepts, pitfalls and submission</h2>
+<p class="stepmeta">Tableau · 10 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise04_Calculations.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 4 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<h3>Calculations at a glance</h3>
+<p class="muted">Which formula answers which question</p>
+<table><tr><th>Idea</th><th>What it means, and the trap</th></tr><tr><th>Avg of ratios</th><td>AVG(tip / subtotal) averages each order's percentage. Small orders pull it up.</td></tr><tr><th>Ratio of sums</th><td>SUM(tip) / SUM(subtotal) is total tips over total food spend. Use it for the share of spending.</td></tr><tr><th>IF / ELSEIF</th><td>Tableau stops at the first true test. Put the largest cutoff first.</td></tr><tr><th>FIXED LOD</th><td>{FIXED [<span class="field">customer_id</span>] : ...} calculates at the customer level, whatever is in the view.</td></tr><tr><th>Cohort</th><td>Customers grouped by first order month. Recent cohorts are unfinished.</td></tr><tr><th>Filters and LODs</th><td>Worksheet 3 uses no status filter, so every order counts.</td></tr></table>
+<h3>Common pitfalls</h3>
+<div class="cards"><div class="cardwarn"><b>Reporting the average of ratios</b><p>For share of spending, use the ratio of sums.</p></div><div class="cardwarn"><b>Wrong IF order</b><p>If the first test is &gt;= 15, every order of $15 or more lands in one group.</p></div><div class="cardwarn"><b>Filter left on in Worksheet 3</b><p>The repeat analysis uses all orders. Remove the Delivered filter.</p></div><div class="cardwarn"><b>Reading new cohorts as collapse</b><p>Late-2026 customers haven't had time to reorder. Compare only mature cohorts.</p></div></div>
+<h3>Check yourself</h3>
+<details><summary>Which formula gives the share of food spending that goes to tips?</summary><ul><li class="">AVG([tip] / [subtotal])</li><li class="ok">SUM([tip]) / SUM([subtotal]) ✓</li><li class="">AVG([tip]) / AVG([subtotal])</li></ul><p>Answer B. Total tips over total subtotal is the ratio of sums: 13.0%.</p></details>
+<details><summary>Repeat share is 8.5% for customers who started in November 2026. What is the best explanation?</summary><ul><li class="">Repeat ordering is collapsing.</li><li class="ok">They have had little time to order a second time. ✓</li><li class="">Tableau miscounted.</li></ul><p>Answer B. Compare mature cohorts, or show repeat rate by months since first order.</p></details>
+<h3>Captions</h3>
+<p class="muted">One caption under each worksheet, using your checkpoint numbers.</p>
+<ol><li>Why do the two formulas disagree? Which one would you report as the share of food spending that goes to tips, and why? (Hint: every order has a $2 minimum tip.)</li><li>Why does the order of the IF conditions matter? What would happen if the first test were [subtotal] &gt;= 15?</li><li>Why is the repeat share so low for customers who started in late 2026? Is repeat ordering really collapsing? What would you show instead?</li></ol>
+<div class="deliv"><h3>Before you submit</h3><ul><li>One packaged workbook (.twbx)</li><li>Three worksheets named: Worksheet 1: Tip Rate Two Ways · Worksheet 2: Order Size Groups · Worksheet 3: Repeat Customers</li><li>A caption under each worksheet that uses your checkpoint numbers</li><li>Status filter removed on Worksheet 3</li></ul></div>
+<p><b>Due:</b> Tuesday, February 16, 11:59 PM</p>
+<p class="muted">Help: post on the discussion board first with the exercise number, step number and a screenshot.</p>
+<div class="stepnav"><a class="prev" href="#step-18">← Previous</a><a class="next" href="#step-20">Next step →</a></div></section>
+<section class="step-card" data-i="20" id="step-20">
+<p class="eyebrow">Exercise 5 · Step 1 of 5</p>
+<h2>Start here: Table calculations, partial periods and parameters</h2>
+<p class="stepmeta">Tableau · 5 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise05_Trends.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 5 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">By the end of tonight you will have calculated month-over-month change, built a year-to-date comparison, and let readers choose how many restaurants to see.</p>
+<div class="stats"><div><b>+8.0%</b><span>Oct vs. Sep 2026</span></div><div><b>3</b><span>worksheets</span></div><div><b>30</b><span>points</span></div><div><b>Feb 23</b><span>due, 11:59 PM</span></div></div>
+<h3>Why are trends risky?</h3>
+<p class="muted">Partial periods do the most damage</p>
+<div class="cards"><div><b>Partial months</b><p>November 2026 holds only Nov 1 to 15. Its percent change looks like a collapse.</p></div><div><b>Compute Using</b><p>A table calculation runs along a direction you choose. The wrong one restarts or runs on forever.</p></div><div><b>Let readers choose</b><p>A parameter lets a reader pick how many restaurants to see without a new chart.</p></div></div>
+<div class="note"><p><b>Last week (Exercise 4: Calculations: ratios, IF logic and level of detail)</b><ul><li><b>Pick the right ratio.</b> Ratio of sums, 13.0%, is the share of spending. The average of ratios, 15.5%, is pulled up by $2 minimum tips.</li><li><b>Order your IF tests.</b> Tableau stops at the first true test, so the biggest cutoff goes first.</li><li><b>Cohorts need time.</b> Repeat share fell from 99.4% to 8.5% only because newer customers are unfinished.</li></ul><p><b>Most common miss:</b> Reporting the average of ratios as the share of spending, or leaving the status filter on in Worksheet 3.</p></p></div>
+<p><b>Data:</b> Your Exercise 3 data model (all orders unless a step says otherwise)<br/><b>Reading:</b> Learning Tableau 2025, Ch 6; Table Calculations and Dates fact sheets<br/><b>Due:</b> Tuesday, February 23, 11:59 PM</p>
+<div class="stepnav"><a class="prev" href="#step-19">← Previous</a><a class="next" href="#step-21">Next step →</a></div></section>
+<section class="step-card" data-i="21" id="step-21">
+<p class="eyebrow">Exercise 5 · Step 2 of 5</p>
+<h2>Worksheet 1: Month over Month</h2>
+<p class="stepmeta">Tableau · 20 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise05_Trends.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 5 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Percent change, and the partial-month trap</p>
+<ol class="do"><li><div>Put the green MONTH(<span class="field">order_date</span>) on Columns and Orders on Rows.</div><div class="see"><b>You should see:</b> A line chart of orders by month.</div></li><li><div>Right-click Orders &gt; Quick Table Calculation &gt; Percent Difference. Show labels.</div><div class="see"><b>You should see:</b> The line now shows each month's change from the month before.</div></li><li><div>Hover over October and November 2026.</div><div class="see"><b>You should see:</b> October is +8.0% (2,264 to 2,446). November is -51.7%.</div></li><li><div>Add <span class="field">order_date</span> to Filters (Range of Dates) and end at October 31, 2026, or annotate November.</div><div class="see"><b>You should see:</b> The chart ends at October, or November carries a note saying it is partial.</div></li></ol>
+<div class="note"><p><b>Name the partial month:</b> end the chart at October or annotate November.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>What is the percent change from September to October 2026? What does November 2026 show before you fix it?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Oct vs. Sep 2026: +8.0% (2,264 to 2,446). Nov 2026 shows -51.7% because it holds only Nov 1 to 15 (1,182 orders).</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Put the green MONTH(<span class="field">order_date</span>) on Columns and Orders on Rows.</li><li>Right-click Orders &gt; Quick Table Calculation &gt; Percent Difference. Show labels.</li><li>Hover over October and November 2026.</li><li>Fix the trap: add <span class="field">order_date</span> to Filters (Range of Dates) and end it at October 31, 2026, or add an annotation saying November is partial.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-20">← Previous</a><a class="next" href="#step-22">Next step →</a></div></section>
+<section class="step-card" data-i="22" id="step-22">
+<p class="eyebrow">Exercise 5 · Step 3 of 5</p>
+<h2>Worksheet 2: Year to Date</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise05_Trends.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 5 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">A running total that restarts each year</p>
+<ol class="do"><li><div>Put blue MONTH(<span class="field">order_date</span>) on Columns, YEAR(<span class="field">order_date</span>) on Color and Orders on Rows.</div><div class="see"><b>You should see:</b> Two lines, one per year, across January to December.</div></li><li><div>Apply Quick Table Calculation &gt; Running Total.</div><div class="see"><b>You should see:</b> Both lines climb. If Compute Using is wrong, the total keeps running instead of restarting each year.</div></li><li><div>Edit Table Calculation &gt; Specific Dimensions and check only Month of <span class="field">order_date</span>.</div><div class="see"><b>You should see:</b> Each year restarts at its January. 2025 ends at 17,857.</div></li><li><div>Show labels on the last point of each line.</div><div class="see"><b>You should see:</b> 2025 ends at 17,857 and 2026 at 20,961 through October.</div></li></ol>
+<div class="note"><p><b>Compute Using:</b> check only Month so the running total restarts every year.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>How many orders did 2025 have in total? How many did 2026 have through October? In which month did 2026 pass 2025's full-year total?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>2025: 17,857. 2026 through October: 20,961. 2026 passed 2025's full-year total in September 2026 (18,515 vs. 17,857).</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Put the blue (discrete) MONTH(<span class="field">order_date</span>) on Columns, YEAR(<span class="field">order_date</span>) on Color and Orders on Rows (line).</li><li>Quick Table Calculation &gt; Running Total. Then Edit Table Calculation &gt; Specific Dimensions: check only Month of <span class="field">order_date</span>, so the total restarts each year.</li><li>Show labels on the last point of each line.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-21">← Previous</a><a class="next" href="#step-23">Next step →</a></div></section>
+<section class="step-card" data-i="23" id="step-23">
+<p class="eyebrow">Exercise 5 · Step 4 of 5</p>
+<h2>Worksheet 3: Top Restaurants</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise05_Trends.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 5 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">A Top N parameter</p>
+<ol class="do"><li><div>Create an integer parameter Top N: range 3 to 20, current value 5. Show it.</div><div class="see"><b>You should see:</b> A Top N slider or box appears on the sheet.</div></li><li><div>Put <span class="field">restaurant_name</span> on Rows and Orders on Columns, sorted descending.</div><div class="see"><b>You should see:</b> A long bar chart of all 250 restaurants.</div></li><li><div>Drag <span class="field">restaurant_name</span> to Filters &gt; Top tab &gt; By field: Top Top N by Orders.</div><div class="see"><b>You should see:</b> Five bars: Little Masala Kitchen (372) on top and Silver Wing Shack (304) fifth.</div></li><li><div>Change Top N to 10, then back to 5.</div><div class="see"><b>You should see:</b> The chart grows to ten bars and shrinks back to five.</div></li></ol>
+<div class="note"><p><b>Limit:</b> this view can't say why a restaurant is busy, such as its size or location.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>Which restaurant has the most orders, and how many? Which restaurant is fifth?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Top: Little Masala Kitchen, 372 orders. Fifth: Silver Wing Shack, 304.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Create an integer parameter Top N (range 3 to 20, current value 5). Right-click it &gt; Show Parameter.</li><li>Put <span class="field">restaurant_name</span> on Rows and Orders on Columns, sorted descending.</li><li>Drag <span class="field">restaurant_name</span> to Filters &gt; Top tab &gt; By field: Top Top N by Orders.</li><li>Change Top N to 10, then back to 5.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-22">← Previous</a><a class="next" href="#step-24">Next step →</a></div></section>
+<section class="step-card" data-i="24" id="step-24">
+<p class="eyebrow">Exercise 5 · Step 5 of 5</p>
+<h2>Concepts, pitfalls and submission</h2>
+<p class="stepmeta">Tableau · 10 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise05_Trends.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 5 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<h3>Trends at a glance</h3>
+<p class="muted">What each idea means, and the trap</p>
+<table><tr><th>Idea</th><th>What it means, and the trap</th></tr><tr><th>Percent Difference</th><td>Compares each month with the previous one. A partial month looks like a collapse.</td></tr><tr><th>Partial period</th><td>Check the last date. The data ends Nov 15, 2026.</td></tr><tr><th>Running total</th><td>Adds up as you move along the axis. It must restart each year for a YTD view.</td></tr><tr><th>Compute Using</th><td>The direction a table calculation runs. Change it to Specific Dimensions.</td></tr><tr><th>Parameter</th><td>A value the reader controls, like Top N.</td></tr><tr><th>Top N filter</th><td>Keeps the N biggest. It says who is biggest, not why.</td></tr></table>
+<h3>Common pitfalls</h3>
+<div class="cards"><div class="cardwarn"><b>Reading -51.7% as real</b><p>November is half a month. Filter to October 31 or annotate it.</p></div><div class="cardwarn"><b>Running total never restarts</b><p>Edit Table Calculation &gt; Specific Dimensions and check only Month.</p></div><div class="cardwarn"><b>Blue vs. green month</b><p>Use blue (discrete) for the year-to-date comparison and green (continuous) for the trend.</p></div><div class="cardwarn"><b>Top N not applied</b><p>The filter must be Top by Orders and use the parameter, or the chart will not change.</p></div></div>
+<h3>Check yourself</h3>
+<details><summary>November 2026 shows -51.7% change. What should your caption say?</summary><ul><li class="">Orders collapsed in November.</li><li class="ok">November holds only Nov 1 to 15, so the change is not real. ✓</li><li class="">Delete November from the data.</li></ul><p>Answer B. Name the partial period, then filter or annotate it.</p></details>
+<details><summary>Your running total keeps climbing across both years. What did you forget?</summary><ul><li class="ok">Change Compute Using to Specific Dimensions, Month only. ✓</li><li class="">Add a filter on status.</li><li class="">Turn on Aggregate Measures.</li></ul><p>Answer A. Compute Using controls where the total restarts.</p></details>
+<h3>Captions</h3>
+<p class="muted">One caption under each worksheet, using your checkpoint numbers.</p>
+<ol><li>What would a manager conclude from the November number, and why would that be wrong? Which fix did you choose, and why?</li><li>What does the running total show that the monthly line doesn't? What does Compute Using control, and what happened before you changed it?</li><li>What does the Top N parameter let a reader do? Name one question this view can't answer on its own (for example, about restaurant size or location).</li></ol>
+<div class="deliv"><h3>Before you submit</h3><ul><li>One packaged workbook (.twbx)</li><li>Three worksheets named: Worksheet 1: Month over Month · Worksheet 2: Year to Date · Worksheet 3: Top Restaurants</li><li>A caption under each worksheet that uses your checkpoint numbers</li><li>November handled: filtered out or annotated as partial</li></ul></div>
+<p><b>Due:</b> Tuesday, February 23, 11:59 PM</p>
+<p class="muted">Help: post on the discussion board first with the exercise number, step number and a screenshot.</p>
+<div class="stepnav"><a class="prev" href="#step-23">← Previous</a><a class="next" href="#step-25">Next step →</a></div></section>
+<section class="step-card" data-i="25" id="step-25">
+<p class="eyebrow">Exercise 6 · Step 1 of 5</p>
+<h2>Start here: KPIs, containers, a story and accessible color</h2>
+<p class="stepmeta">Tableau · 5 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise06_Dashboard_Design.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 6 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">By the end of tonight you will have built the Lone Star Eats operations dashboard and a short story, and made both readable for everyone, including color-blind readers.</p>
+<div class="stats"><div><b>4</b><span>KPIs on one sheet</span></div><div><b>3</b><span>worksheets</span></div><div><b>30</b><span>points</span></div><div><b>Mar 2</b><span>due, 11:59 PM</span></div></div>
+<h3>Why does dashboard design matter?</h3>
+<p class="muted">A dashboard answers one question for one reader</p>
+<div class="cards"><div><b>Start with the reader</b><p>Decide the reader and the question first, for example the Director of Operations asking where deliveries are slow.</p></div><div><b>Remove clutter</b><p>Every element must earn its place. Simplify before you add.</p></div><div><b>Design for everyone</b><p>Use a color-blind-safe palette and check text contrast at 4.5:1 or better.</p></div></div>
+<div class="note"><p><b>Last week (Exercise 5: Trends: table calculations, partial periods and parameters)</b><ul><li><b>Partial months mislead.</b> November's -51.7% is half a month. October was +8.0% over September.</li><li><b>Compute Using matters.</b> Check only Month so each year restarts: 17,857 in 2025, 20,961 through October 2026.</li><li><b>Parameters give choice.</b> Top N let readers pick how many restaurants to see. Little Masala Kitchen was first with 372.</li></ul><p><b>Most common miss:</b> Leaving November in the chart, or a running total that never restarts.</p></p></div>
+<p><b>Data:</b> Your Exercise 3 data model<br/><b>Reading:</b> Learning Tableau 2025, Ch 8 and 10; Chart Chooser and Accessible Color fact sheets<br/><b>Due:</b> Tuesday, March 2, 11:59 PM</p>
+<div class="stepnav"><a class="prev" href="#step-24">← Previous</a><a class="next" href="#step-26">Next step →</a></div></section>
+<section class="step-card" data-i="26" id="step-26">
+<p class="eyebrow">Exercise 6 · Step 2 of 5</p>
+<h2>Worksheet 1: KPIs</h2>
+<p class="stepmeta">Tableau · 20 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise06_Dashboard_Design.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 6 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Four numbers and a plan comparison</p>
+<ol class="do"><li><div>Build one sheet with delivered orders, MEDIAN(subtotal), AVG(<span class="field">delivery_minutes</span>) and Cancel Rate.</div><div class="see"><b>You should see:</b> Four numbers: 38,576; 24.86; 33.2 min; 3.6%.</div></li><li><div>Format the numbers large, about 24 pt, with short labels.</div><div class="see"><b>You should see:</b> Four big, readable numbers in a row.</div></li><li><div>Build a second sheet: share of orders by <span class="field">member_plan</span> next to the share of customers on each plan.</div><div class="see"><b>You should see:</b> Plus is 47.2% of orders but 28.9% of customers.</div></li></ol>
+<div class="note"><p><b>Plus members:</b> 28.9% of customers but 47.2% of orders, so they order more often.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>Using all dates (before your October filter), what are delivered orders, median order value, average delivery minutes and the cancellation rate? What share of orders comes from Plus members, and what share of customers are Plus members?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Delivered 38,576; median order 24.86; avg delivery 33.2 min; cancel rate 3.6%. Plus: 47.2% of orders vs. 28.9% of customers.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Build one sheet with four numbers: delivered orders (filter status = Delivered), MEDIAN(subtotal), AVG(<span class="field">delivery_minutes</span>) and Cancel Rate (all orders).</li><li>Format the numbers large (about 24 pt) with short labels.</li><li>Build a second sheet: share of orders by <span class="field">member_plan</span> (from customers) next to the share of customers on each plan.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-25">← Previous</a><a class="next" href="#step-27">Next step →</a></div></section>
+<section class="step-card" data-i="27" id="step-27">
+<p class="eyebrow">Exercise 6 · Step 3 of 5</p>
+<h2>Worksheet 2: Operations Dashboard</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise06_Dashboard_Design.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 6 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Containers, a filter action and accessible color</p>
+<ol class="do"><li><div>Create a dashboard, Size Fixed 1200 × 800. Add a vertical container with the title, KPIs, then a horizontal container.</div><div class="see"><b>You should see:</b> Stacked containers: title, KPIs, then trend and zone chart side by side.</div></li><li><div>Add the monthly trend and delivery time by zone to the horizontal container.</div><div class="see"><b>You should see:</b> Two charts side by side that resize together.</div></li><li><div>Dashboard &gt; Actions &gt; Add Action &gt; Filter: source the zone chart, target the trend, run on Select.</div><div class="see"><b>You should see:</b> Clicking a zone bar filters the trend. Clearing the selection shows all.</div></li><li><div>Add the instruction line and apply the Color Blind palette or one highlight color.</div><div class="see"><b>You should see:</b> "Click a zone to see its trend." and a calm, accessible color scheme.</div></li></ol>
+<div class="note"><p><b>Date filter:</b> apply the October 31 end date to all worksheets so no chart shows the partial month.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>Click Z26 (Denton). Does the trend line change? What is Denton's average delivery time?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Yes, the trend filters to Denton. Denton averages 48.7 min (all delivered orders; small differences are expected with the October filter).</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Create a dashboard, Size Fixed 1200 × 800. Use a vertical container: title text on top, KPIs, then a horizontal container with the monthly trend and delivery time by zone.</li><li>Add a filter action (Dashboard &gt; Actions &gt; Add Action &gt; Filter) so clicking a zone filters the trend. Run it on Select; clearing the selection shows all values.</li><li>Add one line of instruction text: "Click a zone to see its trend."</li><li>Use the Color Blind palette or one highlight color, and check text contrast at 4.5:1 or better.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-26">← Previous</a><a class="next" href="#step-28">Next step →</a></div></section>
+<section class="step-card" data-i="28" id="step-28">
+<p class="eyebrow">Exercise 6 · Step 4 of 5</p>
+<h2>Worksheet 3: Story</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise06_Dashboard_Design.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 6 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Three story points with findings as captions</p>
+<ol class="do"><li><div>Create a story. Point 1: growth. Write the caption as a finding.</div><div class="see"><b>You should see:</b> A story point with a caption like "Orders grew in 2026" and the chart ending in October.</div></li><li><div>Point 2: where deliveries are slow. Point 3: one recommendation.</div><div class="see"><b>You should see:</b> Three story points, each with its own finding as the caption.</div></li></ol>
+<div class="note"><p><b>Findings, not labels:</b> a caption states what the reader should take away.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>Why does your story end in October 2026?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>November 2026 is partial (data ends Nov 15). Including it creates a false decline.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Create a story with three points. Each caption states a finding, not a chart name ("Orders grew X% in 2026" rather than "Orders by Month").</li><li>Point 1: growth. Point 2: where deliveries are slow. Point 3: one recommendation.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-27">← Previous</a><a class="next" href="#step-29">Next step →</a></div></section>
+<section class="step-card" data-i="29" id="step-29">
+<p class="eyebrow">Exercise 6 · Step 5 of 5</p>
+<h2>Concepts, pitfalls and submission</h2>
+<p class="stepmeta">Tableau · 10 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise06_Dashboard_Design.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 6 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<h3>Dashboard design at a glance</h3>
+<p class="muted">What each choice does for the reader</p>
+<table><tr><th>Idea</th><th>What it means, and the trap</th></tr><tr><th>One reader, one question</th><td>Write both down first. Everything on the dashboard must serve them.</td></tr><tr><th>KPI</th><td>A few big numbers with short labels. The reader sees the headline first.</td></tr><tr><th>Containers</th><td>Vertical and horizontal containers keep the layout tidy as it resizes.</td></tr><tr><th>Filter action</th><td>Click a mark to filter other sheets. Add an instruction so readers know.</td></tr><tr><th>Accessible color</th><td>Use a color-blind palette or one highlight color. Contrast 4.5:1 or better.</td></tr><tr><th>Partial month</th><td>End every sheet at October 31 so no chart shows a false decline.</td></tr></table>
+<h3>Common pitfalls</h3>
+<div class="cards"><div class="cardwarn"><b>Chart names as captions</b><p>Write findings like Orders grew in 2026, not Orders by Month.</p></div><div class="cardwarn"><b>November left in</b><p>Apply the October 31 filter to every sheet using this data source.</p></div><div class="cardwarn"><b>No instruction text</b><p>Readers won't know they can click. Add one line.</p></div><div class="cardwarn"><b>Low contrast or too many colors</b><p>Use one highlight color or the Color Blind palette, and check contrast.</p></div></div>
+<h3>Check yourself</h3>
+<details><summary>Which is the better story-point caption?</summary><ul><li class="">Orders by Month</li><li class="ok">Orders grew in 2026 through October ✓</li><li class="">Chart 1</li></ul><p>Answer B. A caption states the finding, not the chart's name.</p></details>
+<details><summary>Why does the story end in October 2026?</summary><ul><li class="">October is the best month.</li><li class="ok">November holds only half a month of data and would show a false decline. ✓</li><li class="">The dashboard cannot show later dates.</li></ul><p>Answer B. The data ends Nov 15, 2026.</p></details>
+<h3>Captions</h3>
+<p class="muted">One caption under each worksheet, using your checkpoint numbers.</p>
+<ol><li>Which KPI would the Director of Operations look at first, and why? What does the Plus comparison tell a manager?</li><li>Name two things you removed or simplified, and why. How would a color-blind reader read your dashboard?</li><li>What would the story have said if November 2026 had been included? Name one other way a reader could misread your story.</li></ol>
+<div class="deliv"><h3>Before you submit</h3><ul><li>One packaged workbook (.twbx)</li><li>Three worksheets named: Worksheet 1: KPIs · Worksheet 2: Operations Dashboard · Worksheet 3: Story</li><li>A caption under each worksheet that uses your checkpoint numbers</li><li>Dashboard fixed at 1200 × 800 with a filter action and instruction line</li></ul></div>
+<p><b>Due:</b> Tuesday, March 2, 11:59 PM</p>
+<p class="muted">Help: post on the discussion board first with the exercise number, step number and a screenshot.</p>
+<div class="stepnav"><a class="prev" href="#step-28">← Previous</a><a class="next" href="#step-30">Next step →</a></div></section>
+<section class="step-card" data-i="30" id="step-30">
+<p class="eyebrow">Exercise 7 · Step 1 of 5</p>
+<h2>Start here: Counts, rates and distance</h2>
+<p class="stepmeta">Tableau · 5 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise07_Maps.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 7 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">By the end of tonight you will see why a map of counts is mostly a map of population, fix it with a rate, and measure straight-line distance from downtown Dallas.</p>
+<div class="stats"><div><b>30</b><span>zones on the map</span></div><div><b>3</b><span>worksheets</span></div><div><b>30</b><span>points</span></div><div><b>Mar 9</b><span>due, 11:59 PM</span></div></div>
+<h3>Why do maps need care?</h3>
+<p class="muted">Maps are persuasive because they look like the real world</p>
+<div class="cards"><div><b>Counts track population</b><p>The biggest circles are usually the most populated places, not the strongest markets.</p></div><div><b>Use a rate</b><p>Orders per 1,000 residents compares zones of different sizes fairly.</p></div><div><b>Distance is straight-line</b><p>DISTANCE measures as the crow flies, not driving time.</p></div></div>
+<div class="note"><p><b>Last week (Exercise 6: Dashboard Design: KPIs, containers, a story and accessible color)</b><ul><li><b>One reader, one question.</b> Decide who the dashboard is for before you build it.</li><li><b>Findings in captions.</b> A story caption states what the reader should take away, not the chart's name.</li><li><b>Stop at October.</b> Ending at Oct 31 kept a false November decline off every sheet.</li></ul><p><b>Most common miss:</b> No instruction text for the filter action, or November left in one of the sheets.</p></p></div>
+<p><b>Data:</b> Your Exercise 3 data model (orders, zones, restaurants)<br/><b>Reading:</b> Learning Tableau 2025, Ch 12<br/><b>Due:</b> Tuesday, March 9, 11:59 PM</p>
+<div class="stepnav"><a class="prev" href="#step-29">← Previous</a><a class="next" href="#step-31">Next step →</a></div></section>
+<section class="step-card" data-i="31" id="step-31">
+<p class="eyebrow">Exercise 7 · Step 2 of 5</p>
+<h2>Worksheet 1: Orders by Zone (Map)</h2>
+<p class="stepmeta">Tableau · 20 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise07_Maps.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 7 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">A map of counts, and what it really shows</p>
+<ol class="do"><li><div>Check that lat and lon in zones and restaurants have the Latitude and Longitude geographic roles.</div><div class="see"><b>You should see:</b> A small globe icon next to lat and lon in the Data pane.</div></li><li><div>Double-click lon, then lat from zones. Put <span class="field">zone_name</span> on Detail and Orders on Size.</div><div class="see"><b>You should see:</b> A map of the DFW area with a circle for each zone. Irving, Arlington South and McKinney are the biggest.</div></li><li><div>Add SUM(population) to the Tooltip.</div><div class="see"><b>You should see:</b> Hovering a circle shows both orders and population. The big circles are the big populations.</div></li></ol>
+<div class="note"><p><b>Careful:</b> a map of counts is mostly a map of population.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>Which three zones have the most orders? Do the big circles match the most populated zones?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Irving 2,976; Arlington South 2,560; McKinney 2,417. Yes: orders track population (correlation about 0.85).</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Make sure lat and lon in zones and restaurants have the Latitude and Longitude geographic roles.</li><li>Double-click lon then lat from zones to make a map. Put <span class="field">zone_name</span> on Detail and Orders on Size.</li><li>Add SUM(population) to the Tooltip.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-30">← Previous</a><a class="next" href="#step-32">Next step →</a></div></section>
+<section class="step-card" data-i="32" id="step-32">
+<p class="eyebrow">Exercise 7 · Step 3 of 5</p>
+<h2>Worksheet 2: Orders per 1,000 Residents</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise07_Maps.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 7 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Fix the map with a rate</p>
+<ol class="do"><li><div>Create Orders per 1,000 = COUNTD([<span class="field">order_id</span>]) / SUM([population]) * 1000.</div><div class="see"><b>You should see:</b> A new measure in the Data pane.</div></li><li><div>Put it on Color (sequential, one hue), or build a sorted bar chart beside the map.</div><div class="see"><b>You should see:</b> A different map: Uptown (27.3), Addison (26.5) and Deep Ellum (22.4) are darkest. Grand Prairie and Duncanville (7.2) are lightest.</div></li></ol>
+<div class="note"><p><b>New story:</b> the busiest zones by count are not the ones with the most orders per resident.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>Which three zones have the highest orders per 1,000 residents, and what are their rates? Which zones are lowest?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Highest: Uptown 27.3, Addison 26.5, Deep Ellum 22.4. Lowest: Grand Prairie 7.2 and Duncanville 7.2.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Create Orders per 1,000 = COUNTD([<span class="field">order_id</span>]) / SUM([population]) * 1000. (The relationship keeps population at zone level, so it isn't repeated per order.)</li><li>Put it on Color (sequential, one hue) and keep Orders on Size, or make a sorted bar chart beside the map.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-31">← Previous</a><a class="next" href="#step-33">Next step →</a></div></section>
+<section class="step-card" data-i="33" id="step-33">
+<p class="eyebrow">Exercise 7 · Step 4 of 5</p>
+<h2>Worksheet 3: Restaurants Near Downtown</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise07_Maps.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 7 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Points, distance and a 5-mile ring</p>
+<ol class="do"><li><div>Create Restaurant Point = MAKEPOINT([lat (restaurants)], [lon (restaurants)]) and map it.</div><div class="see"><b>You should see:</b> A dot for each of the 250 restaurants.</div></li><li><div>Create Miles from Downtown with DISTANCE and MAKEPOINT(32.780, -96.800).</div><div class="see"><b>You should see:</b> A new measure: straight-line miles from downtown Dallas.</div></li><li><div>Add the ring: BUFFER(MAKEPOINT(32.780, -96.800), 5, "mi") on a second map layer.</div><div class="see"><b>You should see:</b> A circle with a 5-mile radius around downtown.</div></li><li><div>Count restaurants with Miles from Downtown &lt;= 5, then &lt;= 10.</div><div class="see"><b>You should see:</b> 37 within 5 miles and 67 within 10 miles.</div></li></ol>
+<div class="note"><p><b>Straight-line:</b> DISTANCE is as the crow flies. Driving time would be longer.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>How many restaurants are within 5 miles of downtown Dallas? Within 10 miles?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>37 restaurants within 5 miles; 67 within 10 miles.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Create Restaurant Point = MAKEPOINT([lat (restaurants)], [lon (restaurants)]) and map it.</li><li>Create Miles from Downtown = DISTANCE([Restaurant Point], MAKEPOINT(32.780, -96.800), "mi").</li><li>Create a 5-mile ring: BUFFER(MAKEPOINT(32.780, -96.800), 5, "mi") on a second map layer.</li><li>Count restaurants with Miles from Downtown &lt;= 5, and &lt;= 10.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-32">← Previous</a><a class="next" href="#step-34">Next step →</a></div></section>
+<section class="step-card" data-i="34" id="step-34">
+<p class="eyebrow">Exercise 7 · Step 5 of 5</p>
+<h2>Concepts, pitfalls and submission</h2>
+<p class="stepmeta">Tableau · 10 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise07_Maps.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 7 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<h3>Maps at a glance</h3>
+<p class="muted">What each idea means, and the trap</p>
+<table><tr><th>Idea</th><th>What it means, and the trap</th></tr><tr><th>Geographic role</th><td>Tells Tableau a field is a latitude or longitude so it can draw a map.</td></tr><tr><th>Map of counts</th><td>Mostly shows where people live. The correlation with population is about 0.85.</td></tr><tr><th>Rate</th><td>Orders per 1,000 residents compares zones fairly. Use sequential color, one hue.</td></tr><tr><th>MAKEPOINT</th><td>Builds a point from a latitude and longitude.</td></tr><tr><th>DISTANCE</th><td>Straight-line miles between two points, not driving time.</td></tr><tr><th>BUFFER</th><td>Draws a circle of a given radius around a point.</td></tr></table>
+<h3>Common pitfalls</h3>
+<div class="cards"><div class="cardwarn"><b>Calling the biggest circle the strongest market</b><p>It is mostly the biggest population. Use a rate.</p></div><div class="cardwarn"><b>Geographic roles missing</b><p>Set Latitude and Longitude on lat and lon first, or no map appears.</p></div><div class="cardwarn"><b>Reading DISTANCE as driving time</b><p>It is straight-line. Say so in your caption.</p></div><div class="cardwarn"><b>Population repeated per order</b><p>Use the relationship in the data model so population stays at zone level.</p></div></div>
+<h3>Check yourself</h3>
+<details><summary>Your map of orders shows Irving as the biggest circle. What does it most likely show?</summary><ul><li class="">Irving is the strongest market.</li><li class="ok">Irving has a large population. ✓</li><li class="">Irving has the fastest delivery.</li></ul><p>Answer B. Orders track population, so use orders per 1,000 residents.</p></details>
+<details><summary>DISTANCE says a restaurant is 4 miles from downtown. What does that mean?</summary><ul><li class="">A 4-mile drive.</li><li class="ok">4 miles in a straight line. ✓</li><li class="">A 4-minute delivery.</li></ul><p>Answer B. Driving distance would be longer.</p></details>
+<h3>Captions</h3>
+<p class="muted">One caption under each worksheet, using your checkpoint numbers.</p>
+<ol><li>What does this map really show? Why is it risky to call the biggest circle the strongest market?</li><li>Which zones would you target for a marketing push, and why? How does the rate change the story from Worksheet 1?</li><li>Why does DISTANCE give straight-line miles, not driving time? When would that difference matter for Lone Star Eats?</li></ol>
+<div class="deliv"><h3>Before you submit</h3><ul><li>One packaged workbook (.twbx)</li><li>Three worksheets named: Worksheet 1: Orders by Zone (Map) · Worksheet 2: Orders per 1,000 Residents · Worksheet 3: Restaurants Near Downtown</li><li>A caption under each worksheet that uses your checkpoint numbers</li><li>Reminder: the midterm covers Exercises 1 to 6 (Canvas, due Friday, March 5)</li></ul></div>
+<p><b>Due:</b> Tuesday, March 9, 11:59 PM</p>
+<p class="muted">Help: post on the discussion board first with the exercise number, step number and a screenshot.</p>
+<div class="stepnav"><a class="prev" href="#step-33">← Previous</a><a class="next" href="#step-35">Next step →</a></div></section>
+<section class="step-card" data-i="35" id="step-35">
+<p class="eyebrow">Exercise 8 · Step 1 of 5</p>
+<h2>Start here: Filter, set and parameter actions</h2>
+<p class="stepmeta">Tableau · 5 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise08_Actions.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 8 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">By the end of tonight you will have let readers build a group of cuisines, set a benchmark with a click, and checked whether small groups can be trusted.</p>
+<div class="stats"><div><b>20.3%</b><span>of orders in the set</span></div><div><b>3</b><span>worksheets</span></div><div><b>30</b><span>points</span></div><div><b>Mar 23</b><span>due, after spring break</span></div></div>
+<h3>Why add interactivity?</h3>
+<p class="muted">Readers can ask their own questions, if comparisons stay fair</p>
+<div class="cards"><div><b>Set actions</b><p>A click adds values to a set, so the reader builds a group to compare.</p></div><div><b>Parameter actions</b><p>A click sets a benchmark value, like a peer zone's delivery time.</p></div><div><b>Watch small groups</b><p>A rate from a small group moves more by chance. Show the count.</p></div></div>
+<div class="note"><p><b>Last week (Exercise 7: Maps: counts, rates and distance)</b><ul><li><b>Counts mirror population.</b> Irving, Arlington South and McKinney led by count because orders track population.</li><li><b>Rates change the story.</b> Uptown 27.3, Addison 26.5 and Deep Ellum 22.4 per 1,000 residents led by rate.</li><li><b>Straight-line distance.</b> 37 restaurants were within 5 miles of downtown and 67 within 10.</li></ul><p><b>Most common miss:</b> Calling the biggest circle the strongest market, or reading DISTANCE as driving time.</p></p></div>
+<p><b>Data:</b> Your Exercise 3 data model<br/><b>Reading:</b> Learning Tableau 2025, Ch 11<br/><b>Due:</b> Tuesday, March 23, 11:59 PM (after spring break)</p>
+<div class="stepnav"><a class="prev" href="#step-34">← Previous</a><a class="next" href="#step-36">Next step →</a></div></section>
+<section class="step-card" data-i="36" id="step-36">
+<p class="eyebrow">Exercise 8 · Step 2 of 5</p>
+<h2>Worksheet 1: Compare Cuisines</h2>
+<p class="stepmeta">Tableau · 20 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise08_Actions.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 8 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">A set action to build a group</p>
+<ol class="do"><li><div>Filter status to Delivered. Right-click cuisine &gt; Create &gt; Set, named Selected Cuisines. Select Tex-Mex and BBQ.</div><div class="see"><b>You should see:</b> A set in the Data pane with two cuisines IN.</div></li><li><div>Build the bar chart: cuisine on Rows, Orders on Columns, Selected Cuisines on Color.</div><div class="see"><b>You should see:</b> Bars colored IN or OUT. Tex-Mex and BBQ are in one color.</div></li><li><div>Build the second sheet: Selected Cuisines on Rows with Orders and Tip Rate (ratio of sums).</div><div class="see"><b>You should see:</b> IN: 7,844 orders (20.3%). Tip rate IN 13.4% vs. OUT 12.9%.</div></li><li><div>Dashboard &gt; Actions &gt; Change Set Values: source the cuisine bars, target Selected Cuisines, on Select, Add values to set.</div><div class="see"><b>You should see:</b> Clicking a cuisine bar adds it to the set and the IN/OUT numbers update.</div></li></ol>
+<div class="note"><p><b>Add values to set:</b> so each click adds a cuisine to the group.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>With Tex-Mex and BBQ in the set, what share of delivered orders is IN the set? What is the tip rate IN vs. OUT?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>IN share 20.3% (7,844 orders). Tip rate IN 13.4% vs. OUT 12.9%: a small gap.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Set status = Delivered on Worksheets 1 and 2. Right-click cuisine &gt; Create &gt; Set, named Selected Cuisines; select Tex-Mex and BBQ.</li><li>Build a bar chart: cuisine on Rows, Orders on Columns, Selected Cuisines on Color.</li><li>Build a second sheet: Selected Cuisines (IN/OUT) on Rows with Orders and Tip Rate (ratio of sums).</li><li>Dashboard &gt; Actions &gt; Change Set Values: source = the cuisine bars, target set = Selected Cuisines, run on Select, Add values to set.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-35">← Previous</a><a class="next" href="#step-37">Next step →</a></div></section>
+<section class="step-card" data-i="37" id="step-37">
+<p class="eyebrow">Exercise 8 · Step 3 of 5</p>
+<h2>Worksheet 2: Delivery Benchmark</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise08_Actions.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 8 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">A parameter action to set a benchmark</p>
+<ol class="do"><li><div>Create a float parameter Benchmark Minutes, current value 33.</div><div class="see"><b>You should see:</b> A parameter set to 33, the overall average.</div></li><li><div>Build a bar chart of AVG(<span class="field">delivery_minutes</span>) by <span class="field">zone_name</span> with a reference line at Benchmark Minutes.</div><div class="see"><b>You should see:</b> Bars with a vertical line at 33 minutes.</div></li><li><div>Create Vs Benchmark = IIF(AVG([<span class="field">delivery_minutes</span>]) &gt; [Benchmark Minutes], "Slower", "At or faster") and put it on Color.</div><div class="see"><b>You should see:</b> Bars are colored Slower or At or faster against 33.</div></li><li><div>Dashboard &gt; Actions &gt; Change Parameter: a zone click sets Benchmark Minutes to that zone's average. Add an instruction line.</div><div class="see"><b>You should see:</b> Click Downtown Dallas: the line moves to 23.1 and 28 of 30 zones turn Slower.</div></li></ol>
+<div class="note"><p><b>Instruction line:</b> tell readers they can click a zone.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>Click Downtown Dallas. What is its average delivery time, and how many zones are slower?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Downtown Dallas 23.1 min. 28 of 30 zones are slower.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Create a float parameter Benchmark Minutes (current value 33).</li><li>Bar chart of AVG(<span class="field">delivery_minutes</span>) by <span class="field">zone_name</span>, with a reference line at Benchmark Minutes.</li><li>Create Vs Benchmark = IIF(AVG([<span class="field">delivery_minutes</span>]) &gt; [Benchmark Minutes], "Slower", "At or faster") and put it on Color.</li><li>Dashboard &gt; Actions &gt; Change Parameter: clicking a zone bar sets Benchmark Minutes to that zone's AVG(<span class="field">delivery_minutes</span>). Add an instruction line.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-36">← Previous</a><a class="next" href="#step-38">Next step →</a></div></section>
+<section class="step-card" data-i="38" id="step-38">
+<p class="eyebrow">Exercise 8 · Step 4 of 5</p>
+<h2>Worksheet 3: Small Groups</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise08_Actions.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 8 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Rates from small groups</p>
+<ol class="do"><li><div>Show Cancel Rate by cuisine for all orders, sorted.</div><div class="see"><b>You should see:</b> Wings highest at 4.7% and Breakfast lowest at 2.9%.</div></li><li><div>Add Orders to the label.</div><div class="see"><b>You should see:</b> Each rate now shows its order count. Desserts is the smallest with 661 orders.</div></li></ol>
+<div class="note"><p><b>Is it real?</b> a two-point gap on small groups may be chance.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>Which cuisine has the highest cancellation rate and which the lowest? How many orders does the smallest cuisine have?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Highest: Wings 4.7%. Lowest: Breakfast 2.9%. Smallest group: Desserts, 661 delivered orders. The spread is about two points; small groups vary more by chance.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Show Cancel Rate by cuisine (all orders), sorted.</li><li>Add Orders to the label so each rate shows its order count.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-37">← Previous</a><a class="next" href="#step-39">Next step →</a></div></section>
+<section class="step-card" data-i="39" id="step-39">
+<p class="eyebrow">Exercise 8 · Step 5 of 5</p>
+<h2>Concepts, pitfalls and submission</h2>
+<p class="stepmeta">Tableau · 10 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise08_Actions.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 8 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<h3>Actions at a glance</h3>
+<p class="muted">What each idea means, and the trap</p>
+<table><tr><th>Idea</th><th>What it means, and the trap</th></tr><tr><th>Filter action</th><td>A click on one sheet filters others.</td></tr><tr><th>Change Set Values</th><td>A click adds or removes values from a set, so readers build a group.</td></tr><tr><th>Change Parameter</th><td>A click sets a parameter, like a benchmark, from a mark.</td></tr><tr><th>IN / OUT</th><td>A set splits the data into members and non-members to compare.</td></tr><tr><th>Peer benchmark</th><td>Comparing with a similar zone can be fairer than a fixed target.</td></tr><tr><th>Small group</th><td>A rate from few orders is less trustworthy. Show the count.</td></tr></table>
+<h3>Common pitfalls</h3>
+<div class="cards"><div class="cardwarn"><b>Set action replaces, not adds</b><p>Choose Add values to set so each click builds the group.</p></div><div class="cardwarn"><b>Benchmark won't move</b><p>The action must target the parameter, with the zone's AVG as the source field.</p></div><div class="cardwarn"><b>No instruction text</b><p>Readers don't know the bars are clickable. Add a line.</p></div><div class="cardwarn"><b>Acting on small-group gaps</b><p>Show order counts. A two-point spread on small groups may be chance.</p></div></div>
+<h3>Check yourself</h3>
+<details><summary>What does a set action let a reader do that a plain filter doesn't?</summary><ul><li class="">Hide the dashboard.</li><li class="ok">Build and compare their own group of values. ✓</li><li class="">Change the data source.</li></ul><p>Answer B. Clicks add values to the set, so the reader builds the comparison.</p></details>
+<details><summary>Breakfast has a 2.9% cancel rate and Wings 4.7%. What should you check before acting?</summary><ul><li class="ok">How many orders are in each group. ✓</li><li class="">The color palette.</li><li class="">The dashboard size.</li></ul><p>Answer A. Small groups vary more by chance.</p></details>
+<h3>Captions</h3>
+<p class="muted">One caption under each worksheet, using your checkpoint numbers.</p>
+<ol><li>What does the set action let a reader do that a filter doesn't? Is the tip-rate gap big enough to matter?</li><li>How would a reader know they can click? When is a peer zone a better benchmark than a fixed target?</li><li>Should Lone Star Eats act on the gap between the highest and lowest cancellation rates? What makes a small group's rate less trustworthy?</li></ol>
+<div class="deliv"><h3>Before you submit</h3><ul><li>One packaged workbook (.twbx)</li><li>Three worksheets named: Worksheet 1: Compare Cuisines · Worksheet 2: Delivery Benchmark · Worksheet 3: Small Groups</li><li>A caption under each worksheet that uses your checkpoint numbers</li><li>Instruction text next to each clickable chart</li></ul></div>
+<p><b>Due:</b> Tuesday, March 23, 11:59 PM (after spring break)</p>
+<p class="muted">Help: post on the discussion board first with the exercise number, step number and a screenshot.</p>
+<div class="stepnav"><a class="prev" href="#step-38">← Previous</a><a class="next" href="#step-40">Next step →</a></div></section>
+<section class="step-card" data-i="40" id="step-40">
+<p class="eyebrow">Exercise 9 · Step 1 of 5</p>
+<h2>Start here: Histograms, box plots and what an average hides</h2>
+<p class="stepmeta">Tableau · 5 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise09_Distributions.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 9 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">By the end of tonight you will have looked at the whole distribution of order values and delivery times, and decided which number to report.</p>
+<div class="stats"><div><b>40.56 vs 24.86</b><span>mean vs. median order value</span></div><div><b>3</b><span>worksheets</span></div><div><b>30</b><span>points</span></div><div><b>Mar 30</b><span>due, 11:59 PM</span></div></div>
+<h3>Why look at the whole distribution?</h3>
+<p class="muted">An average is one number standing in for thousands</p>
+<div class="cards"><div><b>Mean vs. median</b><p>A few huge catering orders pull the mean far above the median.</p></div><div><b>Spread matters</b><p>A box plot shows the quartiles and the outliers that a bar of averages hides.</p></div><div><b>Hidden second factor</b><p>A zone may look slow because of distance, not the zone itself.</p></div></div>
+<div class="note"><p><b>Last week (Exercise 8: Actions: filter, set and parameter actions)</b><ul><li><b>Actions let readers ask.</b> A set action built the group and a parameter action set the benchmark.</li><li><b>Pick a fair benchmark.</b> Downtown Dallas averages 23.1 min, and 28 of 30 zones are slower than that.</li><li><b>Mind small groups.</b> Wings 4.7% vs. Breakfast 2.9%, but Desserts had only 661 orders.</li></ul><p><b>Most common miss:</b> Set actions that replace instead of add, and no instruction text for clickable charts.</p></p></div>
+<p><b>Data:</b> Your Exercise 3 data model<br/><b>Reading:</b> Learning Tableau 2025, Ch 9; Order of Operations fact sheet<br/><b>Due:</b> Tuesday, March 30, 11:59 PM</p>
+<div class="stepnav"><a class="prev" href="#step-39">← Previous</a><a class="next" href="#step-41">Next step →</a></div></section>
+<section class="step-card" data-i="41" id="step-41">
+<p class="eyebrow">Exercise 9 · Step 2 of 5</p>
+<h2>Worksheet 1: Order Value</h2>
+<p class="stepmeta">Tableau · 20 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise09_Distributions.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 9 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">A histogram, the mean and the median</p>
+<ol class="do"><li><div>Filter status to Delivered. Right-click subtotal &gt; Create &gt; Bins, size 10.</div><div class="see"><b>You should see:</b> A new bin field, subtotal (bin).</div></li><li><div>Put the bins on Columns and Orders on Rows. Show labels on the tallest bar.</div><div class="see"><b>You should see:</b> A histogram with a long right tail. The tallest bar is $10–20 with 13,381 orders.</div></li><li><div>Build a table of AVG(subtotal) and MEDIAN(subtotal), for all orders and by <span class="field">order_type</span>.</div><div class="see"><b>You should see:</b> Mean 40.56 vs. median 24.86 overall. Standard: 28.29 vs. 24.62. Catering: mean 992.13 on 491 orders.</div></li></ol>
+<div class="note"><p><b>Report the median:</b> it is the typical order. The mean is pulled up by catering.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>Which $10 bin has the most orders, and how many? What are the mean and median order value? What are they for Standard orders only? How many Catering orders are there, and what is the largest order?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>$10–20 bin: 13,381 orders. Mean 40.56 vs. median 24.86. Standard: mean 28.29, median 24.62. Catering: 491 delivered orders (mean 992.13); largest order 2,110.62.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Filter status to Delivered on every sheet. Right-click subtotal &gt; Create &gt; Bins, size 10.</li><li>Put the bins on Columns and Orders on Rows (histogram). Show labels on the tallest bar.</li><li>Build a small table: AVG(subtotal) and MEDIAN(subtotal), for all orders and by <span class="field">order_type</span>.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-40">← Previous</a><a class="next" href="#step-42">Next step →</a></div></section>
+<section class="step-card" data-i="42" id="step-42">
+<p class="eyebrow">Exercise 9 · Step 3 of 5</p>
+<h2>Worksheet 2: Delivery Time by Zone</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise09_Distributions.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 9 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Box plots by zone</p>
+<ol class="do"><li><div>Put <span class="field">zone_name</span> on Columns, <span class="field">delivery_minutes</span> on Rows and <span class="field">order_id</span> on Detail.</div><div class="see"><b>You should see:</b> A column of dots for each zone, one dot per order.</div></li><li><div>Analytics pane &gt; drag Box Plot onto the Cell. Sort zones by median.</div><div class="see"><b>You should see:</b> A box and whiskers for each zone, sorted by median. Denton is highest.</div></li><li><div>Hover over a box.</div><div class="see"><b>You should see:</b> The quartiles. Overall they are 25 / 32 / 39 minutes. Denton's median is 47 and the lowest zones are 23.</div></li></ol>
+<div class="note"><p><b>Look back:</b> Exercise 2, Worksheet 3 showed distance drives delivery time.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>What are the 25th percentile, median and 75th percentile of delivery minutes overall? Which zone has the highest median, and what is it? The lowest?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Overall quartiles 25 / 32 / 39 minutes. Highest median: Denton, 47. Lowest: 23 (Downtown Dallas, Oak Lawn and Uptown). Within the same distance band, Denton is close to other zones: distance drives the gap.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Put <span class="field">zone_name</span> on Columns and <span class="field">delivery_minutes</span> on Rows; put <span class="field">order_id</span> on Detail so each order is a mark.</li><li>Analytics pane &gt; drag Box Plot onto the Cell. Sort zones by median.</li><li>Hover over a box to read its quartiles.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-41">← Previous</a><a class="next" href="#step-43">Next step →</a></div></section>
+<section class="step-card" data-i="43" id="step-43">
+<p class="eyebrow">Exercise 9 · Step 4 of 5</p>
+<h2>Worksheet 3: Tip and Order Value</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise09_Distributions.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 9 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Scatter plot and the $2 minimum</p>
+<ol class="do"><li><div>Filter <span class="field">order_type</span> = Standard. Put subtotal on Columns and tip on Rows; turn off Aggregate Measures.</div><div class="see"><b>You should see:</b> A scatter plot with a dot for each order.</div></li><li><div>Add a linear trend line and open Describe Trend Line.</div><div class="see"><b>You should see:</b> An upward line with R-squared about 0.76.</div></li><li><div>Look at the bottom-left corner of the scatter.</div><div class="see"><b>You should see:</b> A flat row of dots at the $2 minimum tip. Small orders have high tip percentages.</div></li></ol>
+<div class="note"><p><b>Connect it:</b> this explains why the average of ratios was higher in Exercise 4.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>What is the R-squared? What do you notice about tips on small orders?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>R-squared about 0.76. Small orders cluster at the $2 minimum, so their tip percentages are high.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Filter <span class="field">order_type</span> = Standard. Put subtotal on Columns and tip on Rows; turn off Aggregate Measures.</li><li>Add a linear trend line and open Describe Trend Line.</li><li>Look at the bottom-left corner of the scatter.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-42">← Previous</a><a class="next" href="#step-44">Next step →</a></div></section>
+<section class="step-card" data-i="44" id="step-44">
+<p class="eyebrow">Exercise 9 · Step 5 of 5</p>
+<h2>Concepts, pitfalls and submission</h2>
+<p class="stepmeta">Tableau · 10 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise09_Distributions.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 9 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<h3>Distributions at a glance</h3>
+<p class="muted">What each idea means, and the trap</p>
+<table><tr><th>Idea</th><th>What it means, and the trap</th></tr><tr><th>Histogram</th><td>Bars of bins. Shows the shape. Here it has a long right tail.</td></tr><tr><th>Mean vs. median</th><td>The mean is pulled by big values. The median is the typical order.</td></tr><tr><th>Box plot</th><td>Shows the median, quartiles and outliers for each group.</td></tr><tr><th>Quartiles</th><td>25th, 50th and 75th percentiles. Overall 25 / 32 / 39 minutes.</td></tr><tr><th>Hidden factor</th><td>A slow zone may just be far away. Check distance.</td></tr><tr><th>$2 minimum tip</th><td>Small orders have high tip percentages. This inflates the average of ratios.</td></tr></table>
+<h3>Common pitfalls</h3>
+<div class="cards"><div class="cardwarn"><b>Reporting the mean</b><p>Catering orders pull it up. Report the median for a typical order.</p></div><div class="cardwarn"><b>Forgetting the Delivered filter</b><p>Filter status to Delivered on every sheet.</p></div><div class="cardwarn"><b>Blaming the zone</b><p>Denton's gap is mostly distance. Say so in your caption.</p></div><div class="cardwarn"><b>Order_id not on Detail</b><p>Without it the box plot has nothing to summarize.</p></div></div>
+<h3>Check yourself</h3>
+<details><summary>The mean order is 40.56 and the median is 24.86. Which would you report as a typical order?</summary><ul><li class="">The mean, because it uses every order.</li><li class="ok">The median, because catering orders pull the mean up. ✓</li><li class="">Neither.</li></ul><p>Answer B. The distribution has a long right tail.</p></details>
+<details><summary>Denton has the highest median delivery time. What should you check before blaming the zone?</summary><ul><li class="">The color palette.</li><li class="ok">Whether orders there travel farther. ✓</li><li class="">The <span class="field">order_id</span> field.</li></ul><p>Answer B. Distance drives delivery time, and within the same distance band Denton is close to other zones.</p></details>
+<h3>Captions</h3>
+<p class="muted">One caption under each worksheet, using your checkpoint numbers.</p>
+<ol><li>Why is the mean so much higher than the median? Which number would you report as a "typical order," and why?</li><li>What does the box plot show that the bar chart of averages in Exercise 2 didn't? Is Denton slow because of the zone, or because of distance? (Look back at Exercise 2, Worksheet 3.)</li><li>How does the $2 minimum tip explain why the "average of ratios" tip rate in Exercise 4 was higher than the "ratio of sums"?</li></ol>
+<div class="deliv"><h3>Before you submit</h3><ul><li>One packaged workbook (.twbx)</li><li>Three worksheets named: Worksheet 1: Order Value · Worksheet 2: Delivery Time by Zone · Worksheet 3: Tip and Order Value</li><li>A caption under each worksheet that uses your checkpoint numbers</li></ul></div>
+<p><b>Due:</b> Tuesday, March 30, 11:59 PM</p>
+<p class="muted">Help: post on the discussion board first with the exercise number, step number and a screenshot.</p>
+<div class="stepnav"><a class="prev" href="#step-43">← Previous</a><a class="next" href="#step-45">Next step →</a></div></section>
+<section class="step-card" data-i="45" id="step-45">
+<p class="eyebrow">Exercise 10 · Step 1 of 4</p>
+<h2>Start here: The same data and dashboard in a second tool</h2>
+<p class="stepmeta">Power BI · 5 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise10_Power_BI_Essentials.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 10 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">By the end of tonight you will have rebuilt part of your Lone Star Eats dashboard in Power BI and checked that both tools give the same answers. The data and the thinking are the same; only the clicks change.</p>
+<div class="stats"><div><b>38,576</b><span>delivered orders, in both tools</span></div><div><b>2</b><span>worksheets</span></div><div><b>30</b><span>points</span></div><div><b>Apr 6</b><span>due, 11:59 PM</span></div></div>
+<h3>Why a second tool?</h3>
+<p class="muted">Employers use more than one</p>
+<div class="cards"><div><b>Same data, same thinking</b><p>The grain, the filters and the rates are the same. Only the clicks change.</p></div><div><b>Measures in DAX</b><p>Power BI uses DAX measures like DISTINCTCOUNT and CALCULATE instead of calculated fields.</p></div><div><b>Check against Tableau</b><p>If both tools give the same numbers, you can trust them.</p></div></div>
+<div class="note"><p><b>Last week (Exercise 9: Distributions: histograms, box plots and what an average hides)</b><ul><li><b>Look at the shape.</b> Mean 40.56 vs. median 24.86. A long tail from catering pulls the mean up.</li><li><b>Box plots show spread.</b> Quartiles of 25 / 32 / 39 minutes. Denton's median is 47, mostly because of distance.</li><li><b>The $2 minimum.</b> Small orders cluster at the minimum tip, which raises the average of ratios.</li></ul><p><b>Most common miss:</b> Reporting the mean as the typical order, or blaming Denton without checking distance.</p></p></div>
+<p><b>Data:</b> <span class="field">lse_orders.csv</span>, <span class="field">lse_customers.csv</span>, <span class="field">lse_zones.csv</span><br/><b>Reading:</b> Posted in eLearning: Power BI Desktop getting started<br/><b>Due:</b> Tuesday, April 6, 11:59 PM (your capstone proposal is also due)</p>
+<div class="stepnav"><a class="prev" href="#step-44">← Previous</a><a class="next" href="#step-46">Next step →</a></div></section>
+<section class="step-card" data-i="46" id="step-46">
+<p class="eyebrow">Exercise 10 · Step 2 of 4</p>
+<h2>Worksheet 1: Model and Measures</h2>
+<p class="stepmeta">Power BI · 25 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise10_Power_BI_Essentials.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 10 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Relationships and DAX measures</p>
+<ol class="do"><li><div>Home &gt; Get data &gt; Text/CSV. Load <span class="field">lse_orders</span>, <span class="field">lse_customers</span> and <span class="field">lse_zones</span>.</div><div class="see"><b>You should see:</b> Three tables in the Data pane.</div></li><li><div>In Model view, check orders[<span class="field">customer_id</span>] to customers[<span class="field">customer_id</span>] and orders[<span class="field">zone_id</span>] to zones[<span class="field">zone_id</span>], both many-to-one.</div><div class="see"><b>You should see:</b> Two relationship lines from orders, each with many on the orders side and one on the other.</div></li><li><div>Create the measures with Home &gt; New measure: Orders, Delivered Orders, Tip Rate and Orders per 1,000.</div><div class="see"><b>You should see:</b> Four new measures in the Data pane, each with a calculator icon.</div></li><li><div>Put each measure in a Card visual and filter status to Delivered.</div><div class="see"><b>You should see:</b> Delivered Orders 38,576 and Tip Rate 13.0%, matching Tableau.</div></li></ol>
+<div class="note"><p><b>Match Tableau:</b> filter status to Delivered before comparing Tip Rate with Exercise 4.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>Do Delivered Orders and Tip Rate match Tableau? (Tip Rate here uses all orders; filter status to Delivered to match Exercise 4.)</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Delivered orders 38,576. Tip rate for delivered orders 13.0%. Both must match Tableau.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Home &gt; Get data &gt; Text/CSV and load the three files. In Model view, check the relationships: orders[<span class="field">customer_id</span>] to customers[<span class="field">customer_id</span>] and orders[<span class="field">zone_id</span>] to zones[<span class="field">zone_id</span>], both many-to-one.</li><li>Create measures (Home &gt; New measure): Orders = DISTINCTCOUNT(<span class="field">lse_orders</span>[<span class="field">order_id</span>]), Delivered Orders = CALCULATE([Orders], <span class="field">lse_orders</span>[status] = "Delivered"), Tip Rate = DIVIDE(SUM(<span class="field">lse_orders</span>[tip]), SUM(<span class="field">lse_orders</span>[subtotal])), Orders per 1,000 = DIVIDE([Orders], SUM(<span class="field">lse_zones</span>[population])) * 1000.</li><li>Put each measure in a Card visual and compare with your Tableau numbers.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-45">← Previous</a><a class="next" href="#step-47">Next step →</a></div></section>
+<section class="step-card" data-i="47" id="step-47">
+<p class="eyebrow">Exercise 10 · Step 3 of 4</p>
+<h2>Worksheet 2: Rebuild the Dashboard</h2>
+<p class="stepmeta">Power BI · 20 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise10_Power_BI_Essentials.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 10 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Visuals, a slicer and cross-filtering</p>
+<ol class="do"><li><div>Add a line chart of Orders by month, a bar chart of Orders per 1,000 by <span class="field">zone_name</span>, and your KPI cards.</div><div class="see"><b>You should see:</b> A dashboard page with a trend, a bar chart and KPI cards.</div></li><li><div>Add a slicer on <span class="field">member_plan</span>. Click a zone bar.</div><div class="see"><b>You should see:</b> The other visuals cross-filter to the zone you clicked.</div></li><li><div>Publish to the Power BI service if allowed, or save the .pbix.</div><div class="see"><b>You should see:</b> A saved .pbix, or a published report with a link.</div></li></ol>
+<div class="note"><p><b>Cross-filtering:</b> Power BI does this by default. In Tableau you built a filter action.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>Which zone has the highest Orders per 1,000, and does it match Exercise 7?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Uptown, 27.3. It matches Exercise 7.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Add a line chart of Orders by month (<span class="field">order_date</span> hierarchy: Year, Month), a bar chart of Orders per 1,000 by <span class="field">zone_name</span>, and your KPI cards.</li><li>Add a slicer on <span class="field">member_plan</span>. Click a zone bar and watch the other visuals cross-filter.</li><li>Publish to the Power BI service if your account allows it, or save the .pbix.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-46">← Previous</a><a class="next" href="#step-48">Next step →</a></div></section>
+<section class="step-card" data-i="48" id="step-48">
+<p class="eyebrow">Exercise 10 · Step 4 of 4</p>
+<h2>Concepts, pitfalls and submission</h2>
+<p class="stepmeta">Power BI · 10 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise10_Power_BI_Essentials.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 10 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<h3>Power BI at a glance</h3>
+<p class="muted">Tableau ideas in Power BI terms</p>
+<table><tr><th>Idea</th><th>What it means, and the trap</th></tr><tr><th>Model view</th><td>Where you see tables and relationships. Use many-to-one from orders to each lookup table.</td></tr><tr><th>Measure (DAX)</th><td>A formula written once and used in many visuals, like Orders.</td></tr><tr><th>CALCULATE</th><td>Changes the filter on a measure, like keeping only Delivered.</td></tr><tr><th>DIVIDE</th><td>A safe division that handles zero.</td></tr><tr><th>Slicer</th><td>A visible filter. Power BI visuals cross-filter each other by default.</td></tr><tr><th>Check totals</th><td>Match your numbers against Tableau before you trust the dashboard.</td></tr></table>
+<h3>Common pitfalls</h3>
+<div class="cards"><div class="cardwarn"><b>Tip Rate doesn't match</b><p>Power BI's measure uses all orders. Filter status to Delivered to match Exercise 4.</p></div><div class="cardwarn"><b>Wrong relationship direction</b><p>Make both relationships many-to-one from orders.</p></div><div class="cardwarn"><b>Windows only</b><p>Power BI Desktop is Windows only. On a Mac, use a JSOM lab computer or the web service.</p></div><div class="cardwarn"><b>Forgetting the checkpoint</b><p>Compare every card with your Tableau number before you build more.</p></div></div>
+<h3>Check yourself</h3>
+<details><summary>Which DAX function keeps only Delivered orders in a measure?</summary><ul><li class="">DIVIDE</li><li class="ok">CALCULATE ✓</li><li class="">DISTINCTCOUNT</li></ul><p>Answer B. CALCULATE changes the filter context of a measure.</p></details>
+<details><summary>Your Tip Rate card shows a different number from Tableau. What should you check first?</summary><ul><li class="ok">Whether status is filtered to Delivered. ✓</li><li class="">The page color.</li><li class="">The file name.</li></ul><p>Answer A. The measure uses all orders until you filter.</p></details>
+<h3>Captions</h3>
+<p class="muted">One caption under each worksheet, using your checkpoint numbers.</p>
+<ol><li>Which measure needed CALCULATE or DIVIDE, and why? Name one thing that was easier in Power BI and one that was easier in Tableau.</li><li>How does Power BI's default cross-filtering compare with the filter action you built in Tableau? Which tool would you choose for this dashboard, and why?</li></ol>
+<div class="deliv"><h3>Before you submit</h3><ul><li>One Power BI file (.pbix), or a link plus screenshots of each page</li><li>Two worksheets named: Worksheet 1: Model and Measures · Worksheet 2: Rebuild the Dashboard</li><li>A caption for each that uses your checkpoint numbers</li><li>Delivered Orders and Tip Rate matching Tableau</li></ul></div>
+<p><b>Due:</b> Tuesday, April 6, 11:59 PM (your capstone proposal is also due)</p>
+<p class="muted">Help: post on the discussion board first with the exercise number, step number and a screenshot.</p>
+<div class="stepnav"><a class="prev" href="#step-47">← Previous</a><a class="next" href="#step-49">Next step →</a></div></section>
+<section class="step-card" data-i="49" id="step-49">
+<p class="eyebrow">Exercise 11 · Step 1 of 4</p>
+<h2>Start here: pandas, matplotlib and seaborn, and the defaults that mislead</h2>
+<p class="stepmeta">Python · 5 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise11_Visualization_with_Python.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 11 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">By the end of tonight you will have recreated two Lone Star Eats charts in code and fixed what the defaults get wrong.</p>
+<div class="stats"><div><b>48.7 / 22.7</b><span>slowest and fastest zone averages</span></div><div><b>2</b><span>worksheets</span></div><div><b>30</b><span>points</span></div><div><b>Apr 13</b><span>due, 11:59 PM</span></div></div>
+<h3>Why code a chart?</h3>
+<p class="muted">Complete control, and some defaults that quietly mislead</p>
+<div class="cards"><div><b>Full control</b><p>Code makes a chart repeatable and lets you fix every detail.</p></div><div><b>Defaults can mislead</b><p>Matplotlib line charts don't start at zero, and seaborn bars hide the spread.</p></div><div><b>Check every output</b><p>Run every cell and compare the numbers with your earlier work.</p></div></div>
+<div class="note"><p><b>Last week (Exercise 10: Power BI Essentials: the same data and dashboard in a second tool)</b><ul><li><b>Same answers, new tool.</b> Delivered orders 38,576 and tip rate 13.0% matched in Tableau and Power BI.</li><li><b>DAX measures.</b> DISTINCTCOUNT, CALCULATE and DIVIDE did the work of calculated fields.</li><li><b>Cross-filtering.</b> Power BI filters other visuals by default. Tableau needed a filter action.</li></ul><p><b>Most common miss:</b> A Tip Rate that doesn't match Tableau because status wasn't filtered to Delivered.</p></p></div>
+<p><b>Data:</b> <span class="field">lse_orders.csv</span>, <span class="field">lse_zones.csv</span><br/><b>Reading:</b> Posted in eLearning: Python visualization starter notebook<br/><b>Due:</b> Tuesday, April 13, 11:59 PM</p>
+<div class="stepnav"><a class="prev" href="#step-48">← Previous</a><a class="next" href="#step-50">Next step →</a></div></section>
+<section class="step-card" data-i="50" id="step-50">
+<p class="eyebrow">Exercise 11 · Step 2 of 4</p>
+<h2>Worksheet 1: Delivery Time by Zone</h2>
+<p class="stepmeta">Python · 25 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise11_Visualization_with_Python.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 11 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">A bar chart and a line chart in matplotlib</p>
+<ol class="do"><li><div>Run the starter code: read the two CSV files and make the delivered data frame.</div><div class="see"><b>You should see:</b> No errors. delivered has the <span class="field">zone_name</span> column from the merge.</div></li><li><div>Compute avg = delivered.groupby("<span class="field">zone_name</span>")["<span class="field">delivery_minutes</span>"].mean().<span class="field">sort_values</span>().</div><div class="see"><b>You should see:</b> A sorted series: Uptown 22.7 at the top and Denton 48.7 at the bottom.</div></li><li><div>Plot avg.plot.barh(figsize=(7, 9)) and add a finding title and an x-axis label with units.</div><div class="see"><b>You should see:</b> A horizontal bar chart of 30 zones with bars starting at zero.</div></li><li><div>Plot monthly orders as a line, leaving out November 2026.</div><div class="see"><b>You should see:</b> A line chart whose y-axis starts near 1,100, not zero.</div></li></ol>
+<div class="note"><p><b>Bars vs. lines:</b> bars start at zero by default, but line charts don't.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>What are the highest and lowest zone averages? Where does matplotlib start the y-axis on the line chart?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Highest: Denton 48.7. Lowest: Uptown 22.7. The line chart's y-axis starts near the data minimum (about 1,100), not zero.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Load the data with the starter code (orders, zones and delivered, merged on <span class="field">zone_id</span>).</li><li>Compute avg = delivered.groupby("<span class="field">zone_name</span>")["<span class="field">delivery_minutes</span>"].mean().<span class="field">sort_values</span>().</li><li>Plot avg.plot.barh(figsize=(7, 9)). Add a title that states the finding and an x-axis label with units.</li><li>Plot monthly orders as a line: orders["month"] = orders["<span class="field">order_date</span>"].str[:7], then orders[orders["month"] &lt; "2026-11"].groupby("month").size().plot(). Look at where the y-axis starts.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-49">← Previous</a><a class="next" href="#step-51">Next step →</a></div></section>
+<section class="step-card" data-i="51" id="step-51">
+<p class="eyebrow">Exercise 11 · Step 3 of 4</p>
+<h2>Worksheet 2: Means, Medians and Error Bars</h2>
+<p class="stepmeta">Python · 20 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise11_Visualization_with_Python.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 11 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">What seaborn's defaults hide</p>
+<ol class="do"><li><div>Run sns.barplot(data=delivered, x="<span class="field">order_type</span>", y="subtotal").</div><div class="see"><b>You should see:</b> Two bars of means with error bars. Catering towers over Standard.</div></li><li><div>Run sns.boxplot with the same data, then again with showfliers=False.</div><div class="see"><b>You should see:</b> Boxes showing medians and spread. Without the outliers, the boxes are easier to read.</div></li><li><div>Print the groupby summary with mean, median and count.</div><div class="see"><b>You should see:</b> Standard: 28.29 mean, 24.62 median. Catering: 992.13 mean and 491 orders.</div></li></ol>
+<div class="note"><p><b>Means hide:</b> the spread, the outliers and the group size.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>What are the mean and median subtotal for Standard and for Catering orders? How many Catering orders are there?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Standard: mean 28.29, median 24.62. Catering: mean 992.13, 491 orders.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Run sns.barplot(data=delivered, x="<span class="field">order_type</span>", y="subtotal"). Seaborn shows the mean with error bars.</li><li>Run sns.boxplot(data=delivered, x="<span class="field">order_type</span>", y="subtotal"), then again with showfliers=False.</li><li>Print delivered.groupby("<span class="field">order_type</span>")["subtotal"].agg(["mean", "median", "count"]).</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-50">← Previous</a><a class="next" href="#step-52">Next step →</a></div></section>
+<section class="step-card" data-i="52" id="step-52">
+<p class="eyebrow">Exercise 11 · Step 4 of 4</p>
+<h2>Concepts, pitfalls and submission</h2>
+<p class="stepmeta">Python · 10 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise11_Visualization_with_Python.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 11 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<h3>Python charts at a glance</h3>
+<p class="muted">What each tool does, and the default to watch</p>
+<table><tr><th>Idea</th><th>What it means, and the trap</th></tr><tr><th>pandas groupby</th><td>Groups rows and summarizes them, like dragging a dimension to Rows.</td></tr><tr><th>matplotlib</th><td>Draws the chart. Bars start at zero, but line y-axes do not.</td></tr><tr><th>seaborn barplot</th><td>Shows the mean with error bars. It hides the spread and group size.</td></tr><tr><th>Box plot</th><td>Shows the median and spread. showfliers controls outliers.</td></tr><tr><th>Summary table</th><td>Print mean, median and count so you can see what the chart hides.</td></tr><tr><th>Run every cell</th><td>Your notebook must show every output.</td></tr></table>
+<h3>Common pitfalls</h3>
+<div class="cards"><div class="cardwarn"><b>Line y-axis not zero</b><p>A non-zero axis can exaggerate changes. Say so, or set the axis to start at zero.</p></div><div class="cardwarn"><b>November left in</b><p>The line chart filters to months before 2026-11.</p></div><div class="cardwarn"><b>Bar chart of means only</b><p>Add the median and count, or show a box plot.</p></div><div class="cardwarn"><b>Cells not run</b><p>Submit the notebook with every cell run and its output showing.</p></div></div>
+<h3>Check yourself</h3>
+<details><summary>Where does a matplotlib line chart's y-axis start by default?</summary><ul><li class="">Always at zero.</li><li class="ok">Near the data minimum. ✓</li><li class="">At 100.</li></ul><p>Answer B. Bars start at zero but lines don't, so check the axis.</p></details>
+<details><summary>What does seaborn's default barplot hide?</summary><ul><li class="">The mean.</li><li class="ok">The spread, outliers and group size. ✓</li><li class="">The category names.</li></ul><p>Answer B. Print the median and count, or use a box plot.</p></details>
+<h3>Captions</h3>
+<p class="muted">One caption under each worksheet, using your checkpoint numbers.</p>
+<ol><li>Bars in matplotlib start at zero by default, but lines don't. When is a line chart's non-zero axis acceptable, and when could it mislead?</li><li>What do seaborn's default bars hide? Which chart would you show a manager, and what would you title it?</li></ol>
+<div class="deliv"><h3>Before you submit</h3><ul><li>Your notebook (.ipynb) with every cell run and its output showing</li><li>Two worksheets: Worksheet 1: Delivery Time by Zone · Worksheet 2: Means, Medians and Error Bars</li><li>A caption for each that uses your checkpoint numbers</li><li>The summary table printed</li></ul></div>
+<p><b>Due:</b> Tuesday, April 13, 11:59 PM</p>
+<p class="muted">Help: post on the discussion board first with the exercise number, step number and a screenshot.</p>
+<div class="stepnav"><a class="prev" href="#step-51">← Previous</a><a class="next" href="#step-53">Next step →</a></div></section>
+<section class="step-card" data-i="53" id="step-53">
+<p class="eyebrow">Exercise 12 · Step 1 of 4</p>
+<h2>Start here: Prompt, check and correct</h2>
+<p class="stepmeta">AI · 5 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise12_AI_Assisted_Visualization.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 12 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">By the end of tonight you will have used an AI assistant to draft two charts, checked every number against your own work, and documented what it got wrong.</p>
+<div class="stats"><div><b>27.3</b><span>Uptown orders per 1,000: the right answer</span></div><div><b>2</b><span>worksheets</span></div><div><b>30</b><span>points</span></div><div><b>Apr 20</b><span>due, 11:59 PM</span></div></div>
+<h3>Why check the AI?</h3>
+<p class="muted">It can draft a chart in seconds, and be confidently wrong</p>
+<div class="cards"><div><b>Check against what you know</b><p>You already have the right numbers from Tableau. Use them as the answer key.</p></div><div><b>Ask what it measured</b><p>A chart of counts and a chart of rates answer different questions.</p></div><div><b>Document everything</b><p>Save every prompt, response and correction. You submit them.</p></div></div>
+<div class="note"><p><b>Last week (Exercise 11: Visualization with Python: pandas, matplotlib and seaborn)</b><ul><li><b>Check the defaults.</b> The line chart's axis started near 1,100, not zero.</li><li><b>Means hide a lot.</b> Standard mean 28.29 and median 24.62. Catering mean 992.13 on only 491 orders.</li><li><b>Show your output.</b> Run every cell so the notebook shows each result.</li></ul><p><b>Most common miss:</b> Cells that weren't run, or a bar chart of means with no spread or count.</p></p></div>
+<p><b>Data:</b> <span class="field">lse_orders.csv</span>, <span class="field">lse_zones.csv</span>; your Tableau workbook for checking<br/><b>Reading:</b> Posted in eLearning: course AI-use policy<br/><b>Due:</b> Tuesday, April 20, 11:59 PM</p>
+<div class="stepnav"><a class="prev" href="#step-52">← Previous</a><a class="next" href="#step-54">Next step →</a></div></section>
+<section class="step-card" data-i="54" id="step-54">
+<p class="eyebrow">Exercise 12 · Step 2 of 4</p>
+<h2>Worksheet 1: Demand by Zone</h2>
+<p class="stepmeta">AI · 25 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise12_AI_Assisted_Visualization.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 12 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Does the AI use counts or rates?</p>
+<ol class="do"><li><div>Upload <span class="field">lse_orders.csv</span> and <span class="field">lse_zones.csv</span>. Prompt: "Make a chart showing which delivery zones have the strongest demand."</div><div class="see"><b>You should see:</b> A chart and a short explanation from the AI. Save the prompt and the response.</div></li><li><div>Record what it measured, and compare its top three zones with Exercise 7.</div><div class="see"><b>You should see:</b> If the top three are Irving, Arlington South and McKinney, it used counts, not rates.</div></li><li><div>Prompt it to correct the chart, then ask for Python or Tableau steps to reproduce it. Check them.</div><div class="see"><b>You should see:</b> A corrected chart with Uptown 27.3, Addison 26.5 and Deep Ellum 22.4 on top.</div></li></ol>
+<div class="note"><p><b>Course files only:</b> use only the approved AI tool and don't upload other data.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>What are the correct top three zones by orders per 1,000 residents, with their rates? Did the AI's first chart use counts or rates?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Uptown 27.3, Addison 26.5, Deep Ellum 22.4. By counts it would name Irving, Arlington South and McKinney, so the first chart likely used counts.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Upload <span class="field">lse_orders.csv</span> and <span class="field">lse_zones.csv</span>. Prompt: "Make a chart showing which delivery zones have the strongest demand."</li><li>Record what it measured: order counts or orders per resident? Check its top three zones against Exercise 7.</li><li>Prompt it to correct the chart if needed. Then ask it for Python or Tableau steps that reproduce the chart, and check them.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-53">← Previous</a><a class="next" href="#step-55">Next step →</a></div></section>
+<section class="step-card" data-i="55" id="step-55">
+<p class="eyebrow">Exercise 12 · Step 3 of 4</p>
+<h2>Worksheet 2: Tip Rate</h2>
+<p class="stepmeta">AI · 20 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise12_AI_Assisted_Visualization.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 12 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<p class="lead">Which formula did the AI use?</p>
+<ol class="do"><li><div>Prompt: "What is the average tip rate for delivered orders? Show your formula."</div><div class="see"><b>You should see:</b> A number and a formula. Save both.</div></li><li><div>Compare its answer and formula with your two versions from Exercise 4.</div><div class="see"><b>You should see:</b> It will match 15.5% (average of ratios) or 13.0% (ratio of sums), and may not say which.</div></li><li><div>Ask for a one-sentence chart title, then edit it so it is accurate.</div><div class="see"><b>You should see:</b> A title that names the formula, such as "Tip rate was 13.0% of food spending on delivered orders."</div></li></ol>
+<div class="note"><p><b>Accurate title:</b> say which formula the number comes from.</p></div>
+<div class="check"><span class="lead">Checkpoint</span><p>What are the correct tip rates (average of ratios and ratio of sums) for delivered orders? Which did the AI calculate?</p><details class="cp-answer"><summary>Show the expected answer</summary><div class="details-body"><p>Average of ratios 15.5%; ratio of sums 13.0%. Check which one the AI's formula matches, and whether it said so.</p></div></details></div>
+<details><summary>The handout steps for this worksheet</summary><ol><li>Prompt: "What is the average tip rate for delivered orders? Show your formula."</li><li>Compare its answer and formula with both versions from Exercise 4.</li><li>Ask it to write a one-sentence chart title for the result, and edit it so it is accurate.</li></ol></details>
+<div class="stepnav"><a class="prev" href="#step-54">← Previous</a><a class="next" href="#step-56">Next step →</a></div></section>
+<section class="step-card" data-i="56" id="step-56">
+<p class="eyebrow">Exercise 12 · Step 4 of 4</p>
+<h2>Concepts, pitfalls and submission</h2>
+<p class="stepmeta">AI · 10 min</p>
+<div class="handout"><a download="" href="handouts/BUAN4355_Exercise12_AI_Assisted_Visualization.pdf"><span aria-hidden="true" style="color:inherit">↓</span>Exercise 12 handout</a><a download="" href="LSE_Walkthrough_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Lone Star Eats data</a><span>Handout: PDF, what to build and submit. Data: the Lone Star Eats files (ZIP); unzip before connecting.</span></div>
+<h3>Working with AI at a glance</h3>
+<p class="muted">Rules that keep you honest</p>
+<table><tr><th>Idea</th><th>What it means, and the trap</th></tr><tr><th>Check every number</th><td>Compare against your own Tableau work before you trust a chart.</td></tr><tr><th>Counts vs. rates</th><td>Ask what the AI measured. Counts mostly show population.</td></tr><tr><th>Formula</th><td>Two tip rates exist: 15.5% and 13.0%. Which did it use, and did it say?</td></tr><tr><th>Document</th><td>Keep every prompt, response and correction. You submit them.</td></tr><tr><th>Course data only</th><td>Use only the approved AI tool and the course files.</td></tr><tr><th>Your name on it</th><td>You are responsible for what you submit, even if the AI wrote it.</td></tr></table>
+<h3>Common pitfalls</h3>
+<div class="cards"><div class="cardwarn"><b>Trusting the first chart</b><p>Check the top three zones against Exercise 7 before you accept it.</p></div><div class="cardwarn"><b>Uploading other data</b><p>Upload only <span class="field">lse_orders.csv</span> and <span class="field">lse_zones.csv</span>, and use only the approved tool.</p></div><div class="cardwarn"><b>Missing the prompts</b><p>Save every prompt and response. You submit them.</p></div><div class="cardwarn"><b>Not naming the formula</b><p>Say which tip-rate formula you used in the title.</p></div></div>
+<h3>Check yourself</h3>
+<details><summary>The AI's first chart names Irving, Arlington South and McKinney as the strongest demand. What did it most likely measure?</summary><ul><li class="">Orders per 1,000 residents.</li><li class="ok">Order counts. ✓</li><li class="">Delivery times.</li></ul><p>Answer B. Counts track population. The right top three by rate are Uptown, Addison and Deep Ellum.</p></details>
+<details><summary>The AI says the tip rate is 15.5%. What should you ask?</summary><ul><li class="">Nothing. It sounds confident.</li><li class="ok">Which formula it used, and whether it matches your Exercise 4 work. ✓</li><li class="">To change the color.</li></ul><p>Answer B. It is the average of ratios. The ratio of sums is 13.0%.</p></details>
+<h3>Captions</h3>
+<p class="muted">One caption under each worksheet, using your checkpoint numbers.</p>
+<ol><li>What did the AI get right and wrong? How did you check it? What would have happened if you had trusted the first chart?</li><li>Which formula did the AI use, and did it say so? Write two rules you will follow when you use AI for data work.</li></ol>
+<div class="deliv"><h3>Before you submit</h3><ul><li>A PDF or Word file with every prompt, every AI response and your corrections</li><li>Two worksheets: Worksheet 1: Demand by Zone · Worksheet 2: Tip Rate</li><li>A caption for each that uses your checkpoint numbers</li><li>Your two rules for using AI for data work</li></ul></div>
+<p><b>Due:</b> Tuesday, April 20, 11:59 PM</p>
+<p class="muted">Help: post on the discussion board first with the exercise number, step number and a screenshot.</p>
+<div class="stepnav"><a class="prev" href="#step-55">← Previous</a><a class="next" href="#step-57">Next step →</a></div></section>
+<section class="step-card" data-i="57" id="step-57">
+<p class="eyebrow">Capstone · Step 1 of 4</p>
+<h2>Overview and dates</h2>
+<p class="stepmeta">Tableau · 5 min</p>
+<div class="handout"><a download="" href="capstone/BUAN4355_Capstone_Presentation_Guide.docx"><span aria-hidden="true" style="color:inherit">↓</span>Capstone guide and rubric</a></div>
+<p class="lead">Choose a business decision, name the person who makes it, build a Tableau workbook that answers it, and present a 7-minute briefing followed by questions.</p>
+<table><tr><th>When</th><th>What</th></tr><tr><th>Tuesday, April 6</th><td>Proposal due, with Exercise 10</td></tr><tr><th>Tuesday, April 20</th><td>Capstone workshop in class</td></tr><tr><th>Monday, April 26</th><td>Workbook, technique log and self-check due</td></tr><tr><th>April 27 and May 4</th><td>Briefings (7 minutes plus Q&amp;A); presentations cannot be submitted late</td></tr></table>
+<div class="stepnav"><a class="prev" href="#step-56">← Previous</a><a class="next" href="#step-58">Next step →</a></div></section>
+<section class="step-card" data-i="58" id="step-58">
+<p class="eyebrow">Capstone · Step 2 of 4</p>
+<h2>Choose your path</h2>
+<p class="stepmeta">Tableau · 10 min</p>
+<div class="handout"><a download="" href="Bluebonnet_Capstone_Data.zip"><span aria-hidden="true" style="color:inherit">↓</span>Bluebonnet data (ZIP)</a><a download="" href="capstone/BUAN4355_Capstone_Business_Problem_Ideas.docx"><span aria-hidden="true" style="color:inherit">↓</span>Business problem ideas</a><a download="" href="capstone/BUAN4355_Capstone_Path_B_Request.docx"><span aria-hidden="true" style="color:inherit">↓</span>Path B request</a></div>
+<p><b>Path A:</b> the Bluebonnet Home &amp; Outdoor dataset: 7 tables, 12,639 order lines, 23 stores plus online, Jan 2025 to Oct 2026. Read the README tab first.</p>
+<p><b>Path B (extra credit):</b> your own data, approved by email before April 6.</p>
+<div class="warn"><p><b>Watch for:</b> two fact tables (sales and returns), five products with no cost, some cities in capitals, online with 0 square feet, and an incomplete Q4 2026.</p></div>
+<div class="stepnav"><a class="prev" href="#step-57">← Previous</a><a class="next" href="#step-59">Next step →</a></div></section>
+<section class="step-card" data-i="59" id="step-59">
+<p class="eyebrow">Capstone · Step 3 of 4</p>
+<h2>Proposal and build</h2>
+<p class="stepmeta">Tableau · 30 min</p>
+<div class="handout"><a download="" href="capstone/BUAN4355_Capstone_Proposal_Form.docx"><span aria-hidden="true" style="color:inherit">↓</span>Proposal form</a><a download="" href="capstone/BUAN4355_Capstone_Technique_Log_Template.docx"><span aria-hidden="true" style="color:inherit">↓</span>Technique log</a><a download="" href="capstone/BUAN4355_Capstone_Self_Check.docx"><span aria-hidden="true" style="color:inherit">↓</span>Self-check</a></div>
+<ol><li>Write the decision and the decision-maker's job title.</li><li>List each table link, the key field and why.</li><li>State the grain of each table and where fan-out could happen.</li><li>Build: dashboard, short story, 2+ FIXED or INCLUDE LODs, an action with an instruction line, a phone layout, a .hyper extract.</li><li>Fill in the technique log with an entry for Exercises 1 to 12 and exact sheet names.</li></ol>
+<div class="stepnav"><a class="prev" href="#step-58">← Previous</a><a class="next" href="#step-60">Next step →</a></div></section>
+<section class="step-card" data-i="60" id="step-60">
+<p class="eyebrow">Capstone · Step 4 of 4</p>
+<h2>Your 7-minute briefing</h2>
+<p class="stepmeta">Tableau · 15 min</p>
+<div class="handout"><a download="" href="capstone/BUAN4355_Capstone_Presentation_Outline.docx"><span aria-hidden="true" style="color:inherit">↓</span>Presentation outline</a></div>
+<table><tr><th>0:00 to 1:30</th><td>The decision and the data</td></tr><tr><th>1:30 to 4:30</th><td>Two findings with numbers; show one action live</td></tr><tr><th>4:30 to 7:00</th><td>Recommendation, limits, one-sentence close</td></tr></table>
+<p>Expect questions about joins, grain, LODs and chart choices. Rehearse on a timer twice.</p>
+<div class="stepnav"><a class="prev" href="#step-59">← Previous</a><span class="next disabled">Next step →</span></div></section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step-card'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('.raillink'));
+  var bar = document.getElementById('pbar'), label = document.getElementById('plabel');
+  var modl = document.getElementById('pmod'), toggle = document.getElementById('viewtoggle');
+  var N = steps.length, cur = 0, showAll = false, seen = {0:1};
+
+  document.body.classList.add('js-on');
+  toggle.style.display = 'inline-block';
+  document.querySelector('.keyhint').style.display = 'block';
+  Array.prototype.forEach.call(document.querySelectorAll('.check-row'), function(r){ r.style.display = 'flex'; });
+  Array.prototype.forEach.call(document.querySelectorAll('.formula .copy'), function(b){ b.style.display = 'block'; });
+  Array.prototype.forEach.call(document.querySelectorAll('.formula pre'), function(p){ p.style.paddingRight = '92px'; });
+
+  function paint(){
+    if(showAll){
+      steps.forEach(function(s){ s.style.display = 'block'; });
+    } else {
+      steps.forEach(function(s, i){ s.style.display = (i === cur ? 'block' : 'none'); });
+    }
+    links.forEach(function(a, i){
+      a.classList.toggle('current', i === cur && !showAll);
+      a.classList.toggle('done', !!seen[i] && i !== cur);
+    });
+    bar.style.width = (((cur + 1) / N) * 100) + '%';
+    label.textContent = showAll ? 'All ' + N + ' steps' : 'Step ' + (cur + 1) + ' of ' + N;
+    modl.textContent = steps[cur].querySelector('.eyebrow').textContent.split('\u00b7')[0].trim();
+  }
+
+  function go(i, scroll){
+    if(i < 0 || i >= N) return;
+    seen[cur] = 1; cur = i; seen[i] = 1;
+    paint();
+    if(scroll !== false){
+      if(showAll){ steps[i].scrollIntoView({behavior:'smooth', block:'start'}); }
+      else { window.scrollTo({top:0, behavior:'smooth'}); }
+    }
+  }
+
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[href^="#step-"]') : null;
+    if(a){ e.preventDefault(); go(parseInt(a.getAttribute('href').replace('#step-',''),10)); return; }
+    var b = e.target.closest ? e.target.closest('.copy') : null;
+    if(b){
+      var txt = b.parentNode.querySelector('pre').innerText;
+      if(navigator.clipboard){
+        navigator.clipboard.writeText(txt).then(function(){
+          b.textContent='Copied'; b.classList.add('ok');
+          setTimeout(function(){ b.textContent='Copy'; b.classList.remove('ok'); },1400);
+        });
+      }
+      return;
+    }
+    var c = e.target.closest ? e.target.closest('.cbtn') : null;
+    if(c){
+      var box = c.closest('.check'), inp = box.querySelector('input'), ver = box.querySelector('.verdict');
+      var ans = parseFloat(box.getAttribute('data-answer')), tol = parseFloat(box.getAttribute('data-tol')) || 0;
+      var v = parseFloat(String(inp.value).replace(/[, ]/g,''));
+      if(isNaN(v)){ ver.textContent = 'Enter a number first.'; ver.className = 'verdict no'; return; }
+      if(Math.abs(v - ans) <= tol){
+        ver.textContent = 'That matches. Carry on.'; ver.className = 'verdict yes';
+      } else {
+        ver.textContent = 'Not what I get \u2014 open the answer below.'; ver.className = 'verdict no';
+        var d = box.querySelector('details'); if(d) d.open = true;
+      }
+    }
+  });
+
+  toggle.addEventListener('click', function(){
+    showAll = !showAll;
+    toggle.textContent = showAll ? 'One step at a time' : 'Show all steps';
+    paint();
+    if(showAll) steps[cur].scrollIntoView({block:'start'});
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT' || showAll) return;
+    if(e.key === 'ArrowRight') go(cur + 1);
+    if(e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  if(location.hash.indexOf('#step-') === 0){
+    var i = parseInt(location.hash.replace('#step-',''),10);
+    if(!isNaN(i)) cur = Math.max(0, Math.min(N-1, i));
+  }
+  window.addEventListener('hashchange', function(){
+    if(location.hash.indexOf('#step-') === 0){ var j = parseInt(location.hash.replace('#step-',''),10); if(!isNaN(j) && j !== cur) go(j); }
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
